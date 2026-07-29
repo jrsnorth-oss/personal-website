@@ -37,6 +37,7 @@ function closeWindow(id) {
   if (win) win.style.display = 'none';
   removeTaskbarButton(id);
   if (id === 'snake') stopSnake();
+  if (id === 'construction') stopConstructionStripes();
 }
 
 function minimizeWindow(id) {
@@ -481,4 +482,155 @@ document.addEventListener('keydown', (e) => {
   } else {
     konamiIndex = 0;
   }
+});
+
+/* -------------------------------------------------------------
+   Melissa easter egg
+   ------------------------------------------------------------- */
+
+const melissaPopups = [
+  { title:'💾 Disk Error',      msg:'melissa is writing to your hard disk.',                                x:'8%',  y:'8%'  },
+  { title:'🖥 System Error',    msg:'The application "firewall" has unexpectedly quit.',                    x:'52%', y:'6%'  },
+  { title:'📡 Network Alert',   msg:'Sending your files to 194.666.0.1\nthe mainframe.',                   x:'22%', y:'25%' },
+  { title:'🔍 Security Alert',  msg:'Your IP address has been triangulated.\nAuthorities have been notified.', x:'58%', y:'22%' },
+  { title:'🔑 Password Alert',  msg:'Password retrieved in 0.003 seconds.\nPassword was: password',        x:'8%',  y:'48%' },
+  { title:'📧 Spreading',       msg:'Forwarding to all contacts.',                                          x:'48%', y:'45%' },
+  { title:'💀 System Error',    msg:'The application "desktop" has performed\nan illegal operation.',       x:'18%', y:'65%' },
+  { title:'⚠️ Critical Error',  msg:'Core memory dumped.\nDump location: unknown.',                        x:'62%', y:'60%' },
+  { title:'📡 Upload Complete', msg:'247 files uploaded successfully.\nYou had 247 files.',                 x:'35%', y:'75%' },
+  { title:'🌐 Hack Complete',   msg:'You have been hacked by\n>>>>>MELISSA<<<<<\n1999 was an inside job.', x:'70%', y:'38%' },
+  { title:'💾 Disk Error',      msg:'Hard disk is now full.\nContents: melissa.',                           x:'5%',  y:'30%' },
+  { title:'🔓 Breach',          msg:'Encryption bypassed.\nAll passwords now: password',                    x:'75%', y:'72%' },
+];
+
+function makeFakePopup(data) {
+  const div = document.createElement('div');
+  div.style.cssText = `
+    position:fixed; left:${data.x}; top:${data.y};
+    background:#c0c0c0; border:2px solid;
+    border-color:#fff #808080 #808080 #fff;
+    box-shadow:2px 2px 4px rgba(0,0,0,0.4);
+    min-width:220px; max-width:280px;
+    z-index:99992; font-family:Arial; font-size:11px;
+    animation: popIn 0.15s ease-out;
+  `;
+  div.innerHTML = `
+    <div style="background:linear-gradient(90deg,#c9a0dc,#ff8fab);color:white;padding:3px 6px;font-size:11px;font-weight:bold;display:flex;justify-content:space-between;align-items:center;">
+      <span>${data.title}</span>
+      <span style="cursor:pointer;background:#c0c0c0;color:#000;border:1px solid #808080;width:14px;height:12px;display:flex;align-items:center;justify-content:center;font-size:9px;">✕</span>
+    </div>
+    <div style="padding:12px 10px;white-space:pre-line;line-height:1.6;">${data.msg}</div>
+    <div style="padding:0 10px 10px;text-align:center;">
+      <button style="background:#c0c0c0;border:2px solid;border-color:#fff #808080 #808080 #fff;padding:2px 16px;font-size:11px;cursor:pointer;">OK</button>
+    </div>
+  `;
+  document.getElementById('melissa-overlay').appendChild(div);
+}
+
+function getBrowserName() {
+  const ua = navigator.userAgent;
+  if (ua.includes('Firefox')) return 'Firefox';
+  if (ua.includes('Edg')) return 'Edge';
+  if (ua.includes('OPR') || ua.includes('Opera')) return 'Opera';
+  if (ua.includes('Chrome')) return 'Chrome';
+  if (ua.includes('Safari')) return 'Safari';
+  return 'your browser';
+}
+
+function triggerMelissa() {
+  const overlay = document.getElementById('melissa-overlay');
+  overlay.style.display = 'block';
+  overlay.innerHTML = '';
+
+  melissaPopups.forEach((popup, i) => {
+    setTimeout(() => makeFakePopup(popup), i * 250);
+  });
+
+  setTimeout(() => {
+    overlay.style.display = 'none';
+    document.getElementById('melissa-browser').textContent = getBrowserName();
+    document.getElementById('melissa-bsod').style.display = 'block';
+  }, melissaPopups.length * 250 + 1000);
+
+  setTimeout(() => {
+    document.getElementById('melissa-bsod').style.display = 'none';
+    const reboot = document.getElementById('melissa-reboot');
+    reboot.style.display = 'block';
+
+    const lines = [
+      'Welcome to Jonix 26.',
+      'Checking disk... errors found... ignoring them',
+      'Loading extensions... 47 of 47...',
+      'Restoring files melissa definitely did not delete',
+      'Pretending none of this happened...',
+    ];
+    lines.forEach((line, i) => {
+      setTimeout(() => {
+        document.getElementById('reboot-line-' + (i + 1)).textContent = line;
+      }, i * 700);
+    });
+
+    setTimeout(() => {
+      document.getElementById('reboot-status').textContent = 'Starting WebOS 95...';
+    }, lines.length * 700 + 300);
+
+    setTimeout(() => {
+      reboot.style.display = 'none';
+    }, lines.length * 700 + 1800);
+
+  }, melissaPopups.length * 250 + 4000);
+}
+
+let constructionAnimFrame = null;
+
+function startConstructionStripes() {
+  const canvas = document.getElementById('construction-canvas');
+  if (!canvas) return;
+  const ctx = canvas.getContext('2d');
+  let offset = 0;
+
+  function draw() {
+    canvas.width  = canvas.offsetWidth;
+    canvas.height = canvas.offsetHeight;
+    const w = canvas.width;
+    const h = canvas.height;
+    const stripeSize = 20;
+
+    for (let x = -(h + stripeSize * 2); x < w + h; x += stripeSize * 2) {
+      ctx.fillStyle = '#f5c400';
+      ctx.beginPath();
+      ctx.moveTo(x + offset, 0);
+      ctx.lineTo(x + offset + stripeSize, 0);
+      ctx.lineTo(x + offset + stripeSize + h, h);
+      ctx.lineTo(x + offset + h, h);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.fillStyle = '#1a1a1a';
+      ctx.beginPath();
+      ctx.moveTo(x + offset + stripeSize, 0);
+      ctx.lineTo(x + offset + stripeSize * 2, 0);
+      ctx.lineTo(x + offset + stripeSize * 2 + h, h);
+      ctx.lineTo(x + offset + stripeSize + h, h);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    offset = (offset + 0.5) % (stripeSize * 2);
+    constructionAnimFrame = requestAnimationFrame(draw);
+  }
+
+  draw();
+}
+
+function stopConstructionStripes() {
+  if (constructionAnimFrame) {
+    cancelAnimationFrame(constructionAnimFrame);
+    constructionAnimFrame = null;
+  }
+}
+
+window.addEventListener('load', () => {
+  openWindow('construction');
+  startConstructionStripes();
 });

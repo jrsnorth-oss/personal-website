@@ -10,6 +10,7 @@
 
 <div id="desktop">
 
+  <!-- BSOD (konami / shut down trigger) -->
   <div class="bsod" id="bsod">
     <h2>A fatal exception 0E has occurred at 0028:C0011E36 in VXD VMM(01) +</h2>
     <p>00010E36. The current application will be terminated.</p>
@@ -23,6 +24,7 @@
     <p style="font-size:11px; color:#aaaaff">( psst — you found the blue screen. nice work. press any key to escape. )</p>
   </div>
 
+  <!-- Konami terminal -->
   <div id="konami-overlay">
     <p style="color:#00ff00; font-size:18px; margin-bottom:16px">*** ACCESS GRANTED ***</p>
     <p>initialising secret terminal...</p>
@@ -50,37 +52,38 @@
     <p style="color:#555">[ click anywhere or press ESC to close ]</p>
   </div>
 
-  <div class="desktop-icon" style="top:20px; left:20px" ondblclick="openWindow('music')">
+  <!-- Desktop icons -->
+  <div class="desktop-icon" style="top:2rem; left:2rem" ondblclick="openWindow('music')">
     <div class="icon-img">🎵</div>
-    <div class="icon-label">Music.exe</div>
+    <div class="icon-label">Music</div>
   </div>
-  <div class="desktop-icon" style="top:20px; left:104px" ondblclick="openWindow('projects')">
+  <div class="desktop-icon" style="top:2rem; left:8rem" ondblclick="openWindow('projects')">
     <div class="icon-img">💾</div>
     <div class="icon-label">Projects</div>
   </div>
-  <div class="desktop-icon" style="top:20px; left:188px" ondblclick="openWindow('bio')">
+  <div class="desktop-icon" style="top:9rem; left:2rem" ondblclick="openWindow('bio')">
     <div class="icon-img">👤</div>
-    <div class="icon-label">About.txt</div>
+    <div class="icon-label">About</div>
   </div>
-  <div class="desktop-icon" style="top:114px; left:20px" ondblclick="openWindow('links')">
+  <div class="desktop-icon" style="top:9rem; left:8rem" ondblclick="openWindow('links')">
     <div class="icon-img">🔗</div>
     <div class="icon-label">Links</div>
   </div>
-  <div class="desktop-icon" style="top:114px; left:104px" ondblclick="openWindow('blog')">
+  <div class="desktop-icon" style="top:16rem; left:2rem" ondblclick="openWindow('blog')">
     <div class="icon-img">📝</div>
     <div class="icon-label">Blog</div>
   </div>
-  <div class="desktop-icon" style="top:114px; left:188px" ondblclick="openWindow('contact')">
+  <div class="desktop-icon" style="top:16rem; left:8rem" ondblclick="openWindow('contact')">
     <div class="icon-img">📧</div>
     <div class="icon-label">Contact</div>
   </div>
-  <div class="desktop-icon" style="top:208px; left:20px" ondblclick="openWindow('snake')">
+  <div class="desktop-icon" style="top:23rem; left:2rem" ondblclick="openWindow('snake')">
     <div class="icon-img">🐍</div>
-    <div class="icon-label">snake.exe</div>
+    <div class="icon-label">snake</div>
   </div>
-  <div class="desktop-icon" style="top:208px; left:104px" ondblclick="triggerBSOD()">
-    <div class="icon-img">⚠️</div>
-    <div class="icon-label">DO NOT OPEN</div>
+  <div class="desktop-icon" style="top:23rem; left:8rem" ondblclick="triggerMelissa()">
+    <div class="icon-img">📄</div>
+    <div class="icon-label">melissa</div>
   </div>
 
   {% include "window-music.html" %}
@@ -90,6 +93,8 @@
   {% include "window-blog.html" %}
   {% include "window-contact.html" %}
   {% include "window-snake.html" %}
+  {% include "melissa.html" %}
+  {% include "window-construction.html" %}
 
   <div class="taskbar" id="taskbar">
     <button class="start-btn" id="start-btn" onclick="toggleStartMenu()">
@@ -102,14 +107,14 @@
   <div class="start-menu" id="start-menu">
     <div class="start-menu-sidebar">WebOS 95</div>
     <div class="start-menu-items">
-      <div class="start-menu-item" onclick="openWindow('music');    toggleStartMenu()">🎵 Music.exe</div>
+      <div class="start-menu-item" onclick="openWindow('music');    toggleStartMenu()">🎵 Music</div>
       <div class="start-menu-item" onclick="openWindow('projects'); toggleStartMenu()">💾 Projects</div>
-      <div class="start-menu-item" onclick="openWindow('bio');      toggleStartMenu()">👤 About.txt</div>
+      <div class="start-menu-item" onclick="openWindow('bio');      toggleStartMenu()">👤 About</div>
       <div class="start-menu-item" onclick="openWindow('links');    toggleStartMenu()">🔗 Links</div>
       <div class="start-menu-item" onclick="openWindow('blog');     toggleStartMenu()">📝 Blog</div>
       <div class="start-menu-item" onclick="openWindow('contact');  toggleStartMenu()">📧 Contact</div>
       <div class="start-menu-divider"></div>
-      <div class="start-menu-item" onclick="openWindow('snake');    toggleStartMenu()">🐍 snake.exe</div>
+      <div class="start-menu-item" onclick="openWindow('snake');    toggleStartMenu()">🐍 snake</div>
       <div class="start-menu-divider"></div>
       <div class="start-menu-item" onclick="toggleStartMenu(); setTimeout(triggerBSOD, 300)">⚠️ Shut Down...</div>
     </div>
