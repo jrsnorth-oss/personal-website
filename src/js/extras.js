@@ -80,10 +80,10 @@ window.addEventListener('hashchange', openFromLink);
 (async function start() {
   const linked = openFromLink();
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (!linked && !calm && !store.get('booted')) {          // boot screen, first visit only
+  if (!linked && !calm && !isPhone() && !store.get('booted')) {          // boot screen, first visit only, not on phones
     const boot = $('boot');
     boot.classList.add('on');
-    await Promise.race([wait(2100), new Promise(done => boot.addEventListener('click', done, { once: true }))]);
+    await Promise.race([wait(1100), new Promise(done => boot.addEventListener('click', done, { once: true }))]);
     boot.classList.remove('on');
   }
   if (!linked && !isPhone()) openApp('bio');
