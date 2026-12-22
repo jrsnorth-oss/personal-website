@@ -403,6 +403,9 @@ const wallpapers = {
   desert:   { label: 'Desert', svg: uid => horizon(sand, uid) },
   confetti: { label: 'Confetti', svg: confetti },
   lavender: { label: 'Lavender', css: 'radial-gradient(ellipse at 30% 40%, #c9a0dc66, transparent 60%), radial-gradient(ellipse at 75% 70%, #ff8fab55, transparent 55%), #d8c8e0' },
+  peach:    { label: 'Peach', css: '#ffc4a3' },
+  teal:     { label: 'Teal', css: '#3d9a9b' },
+  plum:     { label: 'Plum', css: '#4b2a6e' },
 };
 if (site.wallpaper) wallpapers.custom = { label: 'Original', css: `url("img/${site.wallpaper}") center / cover` };
 if (store.get('painting')) wallpapers.painting = { label: 'My painting', css: `url("${store.get('painting')}") center / cover` };
