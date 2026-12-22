@@ -8,6 +8,7 @@
     'about.txt': () => bioText,
     'links.txt': () => links.map(l => l.label + '  ' + l.url).join('\n'),
     'projects.txt': () => projects.map(p => p.title + ' [' + p.status + ']\n  ' + p.description).join('\n\n'),
+    'tab.txt': () => 'name:   Tab\njob:    site mascot\nlikes:  windows, sitting on them\ngood at: ping, when she can be bothered',
     'melissa': () => "cat: melissa: it looked back at you",
   };
   posts.forEach(p => { files['blog/' + p.slug + '.txt'] = () => p.title + '\n' + longDate(p.date) + '\n\n' + p.body; });
@@ -36,7 +37,7 @@ clear, date, echo, history, whoami, exit
 
 There are others.`,
     ls: () => Object.keys(files).join('\n'),
-    cat: name => !name ? (setCat(true), 'here she is.') : files[name] ? files[name]() : `cat: ${name}: no such file`,
+    cat: name => !name ? (setCat(true), 'here she is. her name is Tab.') : files[name] ? files[name]() : `cat: ${name}: no such file`,
     open: (...name) => { name = name.join(' '); const id = appFor(name); if (!id) return `open: can't find "${name}"`; openApp(id); },
     play: () => { deck.play(); return 'playing: ' + deck.song.title; },
     pause: () => { deck.pause(); return 'paused'; },
@@ -56,7 +57,8 @@ There are others.`,
    |_______=_|    Screen:  ${innerWidth}x${innerHeight}
     /_______\\     Uptime:  ${clockTime(performance.now() / 1000)}
                   Theme:   ${document.documentElement.dataset.accent}
-                  Packages: 0 (it's all hand-written)`, 'hi');
+                  Packages: 0
+                  Cats:    1`, 'hi');
     },
     sudo: () => 'guest is not in the sudoers file. this incident will be mentioned at dinner.',
     rm: (...a) => { if (a.join(' ').includes('-rf')) { setTimeout(triggerBSOD, 900); return 'rm: ok. you asked.'; } return "rm: let's not"; },
@@ -68,6 +70,7 @@ There are others.`,
     melissa: () => triggerMelissa(),
     snake: () => { openApp('snake'); },
     hello: () => 'hello',
+    tab: () => (setCat(true), callTab(), ['mrrp', 'she heard you. she is thinking about it.', 'on her way'][Math.floor(Math.random() * 3)]),
     fact: () => { load('today').then(() => print(factOfTheDay())); },
     weather: () => { openApp('today'); },
     pet: () => { openApp('pet'); return petReport(); },

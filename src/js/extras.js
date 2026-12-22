@@ -36,6 +36,7 @@ const rebootLines = [
   'Checking disk... errors found... ignoring them',
   'Loading extensions... 47 of 47...',
   'Restoring files melissa definitely did not delete',
+  'Asking Tab if she saw anything... no comment',
   'Pretending none of this happened...',
   '\nStarting desktop...',
 ];

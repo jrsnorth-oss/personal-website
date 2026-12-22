@@ -35,6 +35,17 @@
         });
       };
     }],
+    tab: ['Tab, lots of her', () => {
+      const cats = Array.from({ length: 16 }, (_, i) => ({ x: Math.random() * W, y: (i + .5) / 16 * H, v: (.05 + Math.random() * .11) * (i % 2 ? 1 : -1), size: 3 + i % 3, t: Math.random() * 9 }));
+      return dt => {
+        g.fillStyle = '#14081f'; g.fillRect(0, 0, W, H);
+        cats.forEach(c => {
+          c.x += c.v * dt; c.t += dt * Math.abs(c.v) / 22; const w = 18 * c.size;
+          if (c.x > W + 20) c.x = -w - 20; if (c.x < -w - 20) c.x = W + 20;
+          drawCat(g, Math.floor(c.t) % 2 ? 'walk1' : 'walk2', Math.round(c.x), Math.round(c.y - 6 * c.size), c.size, c.v < 0);
+        });
+      };
+    }],
     pipes: ['Plumbing', () => {
       const cell = 28; let pipes = [], used, steps, since = 0;
       const ways = [[1, 0], [0, 1], [-1, 0], [0, -1]];

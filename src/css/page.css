@@ -8,6 +8,7 @@ h1 { font-size: clamp(2.5rem, 8vw, 3.5rem); margin: 1rem 0 .5rem; }
 h2 { font-size: 2rem; margin: 2.25rem 0 .5rem; }
 a { color: #7a2f8f; }
 a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #f0709a; outline-offset: 2px; }
+.tab { display: block; width: 10rem; margin: 1.5rem 0; } .tab.asleep { width: 6.75rem; margin: 2.5rem 0 0 auto; }
 .nav { margin: 0; font-size: .875rem; }
 .date { color: #6a5580; margin-top: 0; }
 ul { padding-left: 1.2rem; } li { margin: .5rem 0; }

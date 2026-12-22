@@ -128,7 +128,7 @@ function arcade(id, canvas, { step, draw, press }) {
       if (dir) me += dir * 340 * dt; else if (y !== null) me = y;
       me = hold(me);
       if (mode !== 'play') return;
-      // The cat's good at this. She just has other things on her mind
+      // Tab's good at this. She just has other things on her mind
       nextBored -= dt; bored -= dt;
       if (nextBored < 0) { bored = .7 + Math.random() * .7; nextBored = 4 + Math.random() * 6; say(['*licks paw*', '*sees a bird*', '*forgets*'][Math.floor(Math.random() * 3)], bored); }
       if (bored <= 0) { const goal = ball.vx > 0 ? ball.y + aim : H / 2, gap = goal - her; her += Math.sign(gap) * Math.min(Math.abs(gap), (185 + rally * 5) * dt); }
@@ -153,7 +153,7 @@ function arcade(id, canvas, { step, draw, press }) {
       if (mode === 'play') { g.fillStyle = '#fff'; g.fillRect(ball.x - 5, ball.y - 5, 10, 10); }
       g.textAlign = 'center'; g.textBaseline = 'middle';
       if (lineFor > 0 && mode === 'play') { g.font = '20px VT, monospace'; g.fillStyle = '#d3b0ea'; g.fillText(line, W - 110, her > 60 ? her - 44 : her + 48); }
-      if (mode !== 'play') { const click = isPhone() ? 'Tap' : 'Click'; g.font = '34px Jersey, sans-serif'; g.fillStyle = '#fff'; g.fillText(mode === 'over' ? (you > cat ? 'You beat the cat' : 'The cat wins') : 'You against the cat', W / 2 - 20, 130); g.font = '20px Jersey, sans-serif'; g.fillStyle = '#d3b0ea'; g.fillText(mode === 'over' ? `${line} ${click} to go again` : `${click} to start`, W / 2 - 20, 162); }
+      if (mode !== 'play') { const click = isPhone() ? 'Tap' : 'Click'; g.font = '34px Jersey, sans-serif'; g.fillStyle = '#fff'; g.fillText(mode === 'over' ? (you > cat ? 'You beat Tab' : 'Tab wins') : 'You against Tab', W / 2 - 20, 130); g.font = '20px Jersey, sans-serif'; g.fillStyle = '#d3b0ea'; g.fillText(mode === 'over' ? `${line} ${click} to go again` : `${click} to start`, W / 2 - 20, 162); }
     },
   });
   fresh();

@@ -129,7 +129,7 @@ const bioText = `Hi. I'm Jonathan.
 
 I make things, and I find it hard to do just one kind of thing. This is where some of them live.
 
-Have a poke around. Double-click an icon, or tap it if you're on a phone. The Tape Deck makes music, Paint does what you'd expect, and the terminal knows more commands than it lets on.
+Have a poke around. Double-click an icon, or tap it if you're on a phone. The Tape Deck makes music, Paint does what you'd expect, and the terminal knows more commands than it lets on. The cat's called Tab. She lives here.
 
 If something here is broken, that's probably on purpose. Probably.`;
 

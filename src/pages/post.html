@@ -15,4 +15,5 @@ eleventyComputed:
   <p class="date">{{ post.date | longDate }}</p>
   {% assign paras = post.body | paragraphs %}{% for p in paras %}<p>{{ p | escape }}</p>
   {% endfor %}
+  <img class="tab asleep" src="/img/tab-sleep.svg" alt="Tab the cat, asleep">
 </article>

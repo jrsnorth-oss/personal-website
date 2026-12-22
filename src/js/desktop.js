@@ -316,12 +316,12 @@ setMenus('blog', { File: [['All posts', showPosts], close('blog')] });
 
 if (guestbook.length) {
   $('guestbook-list').append(...guestbook.map(g => el('div', { className: 'entry' }, el('b', { textContent: g.name }), el('small', { textContent: longDate(g.date) }), el('p', { textContent: g.message }))));
-} else $('guestbook-list').append(el('p', { className: 'empty', textContent: "Nobody's signed it yet. Be the first." }));
+} else $('guestbook-list').append(el('p', { className: 'empty' }, el('img', { src: 'img/tab-sit.svg', alt: '' }), "Nobody's signed it yet. Tab would, but she can't hold a pen."));
 
 const binItem = (iconName, label, action) => { const row = el('button', { className: 'row' }, icon(iconName), label); row.onclick = action; $('bin-list').append(row); };
 binItem('construction', 'under_construction.gif', () => openApp('construction'));
 binItem('computer', 'windows_95_theme.tar.gz', () => triggerBSOD());
-setMenus('bin', { File: [['Empty bin', () => toast('Bin', "It's sentimental. Leave it.")], close('bin')] });
+setMenus('bin', { File: [['Empty bin', () => toast('Bin', 'Tab is asleep in it. Try later.')], close('bin')] });
 
 
 /* -------------------------------------------------------------
