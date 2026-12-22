@@ -77,6 +77,7 @@ const projects = [
    ------------------------------------------------------------- */
 
 const links = [
+  { label: 'LinkedIn', url: 'https://www.linkedin.com/in/jrsnorth' },
   { label: 'GitHub', url: 'https://github.com/jrsnorth-oss' },
 ];
 
