@@ -1,4 +1,4 @@
-/* Today: the date, a fact, and the weather. Nothing here is fetched
+/* Today: the date, a fact, on this day, and the weather. Nothing here is fetched
    until somebody opens the window. Add facts to the end of the list. */
 {
   const facts = [
@@ -116,10 +116,44 @@
     note('Waiting for your browser to say where you are...');
     navigator.geolocation.getCurrentPosition(p => show(async () => ({ name: 'you', lat: p.coords.latitude, lon: p.coords.longitude }), true), () => note('No problem. Type a town instead.'), { timeout: 10000, maximumAge: 3600000 });
   };
+
+  // On this day, from Wikipedia. History's mostly wars and disasters, so
+  // anything grim is dropped and the cheerful stuff goes to the front.
+  const grim = /kill|dead|death|\bdie[ds]?\b|dying|murder|massacre|\bwars?\b|warfare|battle|bomb|attack|terror|assassin|execut(ed|ion)|hang(ed|ing)|crash|disaster|earthquake|tsunami|flood|wildfire|explo[ds]|shoot|\bshot\b|\bgun|troops|army|armies|military|militant|militia|rebel|revolt|uprising|invad|invasion|siege|nazi|holocaust|genocide|slave|suicide|\brap(e|ed|ist)\b|abuse|assault|hostage|hijack|kidnap|abduct|coup|\briot|epidemic|pandemic|plague|famine|victim|injur|wound|\bsank\b|sunk|sinking|wreck|missile|nuclear|atomic|conquer|surrender|persecut|convicted|prison|arrest|racis|segregat|apartheid|lynch|burned|collaps|spill|weapon|captur|occupied|occupation|overthr|depos|exile/i;
+  const fun = /film|movie|music|song|album|opera|symphony|ballet|theatre|theater|\bplay\b|novel|book|comic|cartoon|television|radio|broadcast|computer|software|website|internet|video game|telephone|invent|patent|photograph|space|moon|mars|comet|planet|telescope|orbit|fly|flight|balloon|aircraft|mountain|summit|polar|discover|fossil|species|animal|monkey|\bcats?\b|\bdogs?\b|zoo|museum|bridge|tunnel|railway|tallest|longest|first|record|olympic|football|cricket|tennis|chess|marathon|cup\b/gi;
+  const dull = /president|minister|government|parliament|congress|senat|election|treaty|constitution|court|\blaw\b|\bact\b|party|republic|king|queen|emperor|bishop|pope/gi;
+  function choose(items) {
+    const about = e => [e.text, ...(e.pages || []).map(p => p.normalizedtitle + ' ' + (p.description || ''))].join(' ');
+    return items.filter(e => e.text && e.year && !grim.test(about(e)))
+      .map(e => ({ e, score: (e.text.match(fun) || []).length * 2 - (e.text.match(dull) || []).length * 3 - e.text.length / 200 }))
+      .sort((a, b) => b.score - a.score)[0]?.e;
+  }
+  let shown = '';
+  async function history() {
+    const d = now(), date = [d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('/');
+    if (shown === date) return;
+    let pick = null;
+    try { const kept = JSON.parse(store.get('history')); if (kept.date === date && kept.text) pick = kept; } catch { /* nothing kept from today */ }
+    if (!pick) {
+      try {
+        const e = choose((await ask('https://en.wikipedia.org/api/rest_v1/feed/onthisday/selected/' + date)).selected || []);
+        if (!e) return;
+        // Link to the article that's most about this, which is the most specific title
+        const page = [...e.pages || []].sort((a, b) => b.normalizedtitle.length - a.normalizedtitle.length)[0];
+        pick = { date, year: e.year, text: e.text.replace(/\s*\([^()]*pictured[^()]*\)/g, ''), link: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(page?.title || d.toLocaleDateString('en-GB', { month: 'long' }) + '_' + d.getDate()) };
+        store.set('history', JSON.stringify(pick));
+      } catch { return; }          // no internet, no history
+    }
+    const year = pick.year < 0 ? -pick.year + ' BC' : pick.year;
+    $('today-history').querySelector('p').replaceChildren(el('b', { textContent: year + ': ' }), pick.text + ' ', outside({ href: pick.link, textContent: 'Read more' }));
+    $('today-history').hidden = false; shown = date;
+  }
+
   let seen = 0;
   onOpen.today = () => {
     $('today-date').textContent = now().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
     $('today-fact').textContent = factOfTheDay();
+    history();
     if (Date.now() - seen > 1800000) home();
   };
   setMenus('today', { File: [close('today')] });

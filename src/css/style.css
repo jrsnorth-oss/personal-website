@@ -333,9 +333,11 @@ select.field { appearance: auto; } .check + .check { margin-top: .5rem; }
 
 /* ---------- today ---------- */
 .today h3 { font-size: 2rem; margin-bottom: .8rem; }
-#today-fact { padding: .9rem 1rem; background: #f4e9fb; border: 1px solid var(--line); font-size: .95rem; }
+.today-sides { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; }
+.note { padding: .8rem 1rem .1rem; margin-bottom: .8rem; background: #f4e9fb; border: 1px solid var(--line); } .note h4 { font: 400 1.35rem/1 var(--title); margin-bottom: .35rem; } .note a { color: var(--accent); }
 #today-weather { min-height: 12.5rem; }
 .now { display: flex; align-items: center; gap: 1rem; } .now b { display: block; font: 400 3.4rem/.95 var(--title); } .now span, .now small { display: block; } .now small, .next small { color: var(--muted); font-size: .75rem; }
 .next { display: grid; grid-template-columns: repeat(4, 1fr); gap: .3rem; margin: .8rem 0; text-align: center; font-size: .8rem; line-height: 1.5; } .next span, .next small { display: block; }
 #today-form { display: flex; gap: .4rem; } #today-form .field { margin: 0; flex: 1; min-width: 0; }
+@media (max-width: 700px) { .today-sides { grid-template-columns: minmax(0, 1fr); gap: 1rem; } }
 #clock { border: 0; background: none; padding: .3rem 0; }
