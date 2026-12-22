@@ -419,6 +419,7 @@ function setWallpaper(id) {
   if (!wallpapers[id]) return false;
   paintWallpaper($('wallpaper'), id, 'wp');
   drawAppearance(id);
+  keepLook({ paper: id });
   return true;
 }
 function drawAppearance(current) {
@@ -434,6 +435,7 @@ function drawAppearance(current) {
 const accents = { rose: ['#d3b0ea', '#ffb0c5'], mint: ['#a9ecdd', '#d8c2f5'], sunset: ['#ffcf9e', '#ff9fb8'], platinum: ['#dcd5dc', '#dcd5dc'] };
 function setAccent(name) {
   document.documentElement.dataset.accent = name;
+  keepLook({ accent: name });
   $('accent-list').replaceChildren(...Object.entries(accents).map(([key, [a, b]]) => {
     const bar = el('i'); bar.style.background = `linear-gradient(90deg, ${a}, ${b})`;
     const btn = el('button', {}, bar, key[0].toUpperCase() + key.slice(1));
@@ -444,17 +446,41 @@ function setAccent(name) {
 }
 function setCrt(on) { document.body.classList.toggle('crt', on); $('crt-toggle').checked = on; store.set('crt', on ? 1 : 0); }
 $('crt-toggle').onchange = e => setCrt(e.target.checked);
-setMenus('appearance', { File: [['Random', shuffleLook], close('appearance')] });
+setMenus('appearance', { File: [['Match the time of day', matchTime], ['Random', shuffleLook], close('appearance')] });
 
-// Everyone gets a different look each time they turn up, never the same twice running
+// The look follows the visitor's clock. Each part of the day has a few wallpapers and
+// takes them in turn, a day at a time, so it stays put until the next part of the day.
+const dayParts = [
+  { name: 'morning',   from: 6,  accent: 'mint',     papers: ['seaside', 'peach'] },
+  { name: 'afternoon', from: 12, accent: 'rose',     papers: ['confetti', 'lavender', 'teal'] },
+  { name: 'evening',   from: 17, accent: 'sunset',   papers: ['dusk', 'desert'] },
+  { name: 'night',     from: 21, accent: 'platinum', papers: ['midnight', 'plum'] },
+];
+if (wallpapers.custom) dayParts.forEach(part => part.papers.push('custom'));
+
+function lookNow(now = new Date()) {
+  const t = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours() - 6); // the small hours belong to last night
+  const day = Math.floor(Date.UTC(t.getFullYear(), t.getMonth(), t.getDate()) / 864e5);
+  const part = dayParts.filter(p => p.from <= t.getHours() + 6).pop();
+  return { key: `${day}-${part.name}`, paper: part.papers[day % part.papers.length], accent: part.accent };
+}
+
+// Anything picked by hand is kept until the next part of the day
+let look = {};
+function keepLook(change) { Object.assign(look, change); store.set('look', JSON.stringify(look)); }
+function matchTime() { look = lookNow(); setWallpaper(look.paper); setAccent(look.accent); }
 function shuffleLook() {
   const pick = (list, last) => { const rest = list.filter(x => x !== last); return rest[Math.floor(Math.random() * rest.length)]; };
-  const [paper, accent] = (store.get('look') || '').split(' ');
-  const look = [pick(Object.keys(wallpapers), paper), pick(Object.keys(accents), accent)];
-  setWallpaper(look[0]); setAccent(look[1]);
-  store.set('look', look.join(' '));
+  setWallpaper(pick(Object.keys(wallpapers), look.paper));
+  setAccent(pick(Object.keys(accents), look.accent));
 }
-shuffleLook();
+function startLook() {
+  let saved = {};
+  try { saved = JSON.parse(store.get('look')) || {}; } catch { /* nothing saved, or the old format */ }
+  if (saved.key !== lookNow().key || !wallpapers[saved.paper] || !accents[saved.accent]) return matchTime();
+  look = saved; setWallpaper(look.paper); setAccent(look.accent);
+}
+startLook();
 setCrt(store.get('crt') !== '0');
 
 
@@ -464,7 +490,7 @@ setCrt(store.get('crt') !== '0');
 
 $('clock').onclick = $('tray-today').onclick = () => openApp('today');
 $('tray-music').onclick = () => openApp('music');
-function tickClock() { $('clock').textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); }
+function tickClock() { $('clock').textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); if (look.key !== lookNow().key) matchTime(); }
 tickClock();
 setInterval(tickClock, 5000);
 
