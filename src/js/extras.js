@@ -83,7 +83,7 @@ window.addEventListener('hashchange', openFromLink);
   if (!linked && !calm && !store.get('booted')) {          // boot screen, first visit only
     const boot = $('boot');
     boot.classList.add('on');
-    await Promise.race([wait(1500), new Promise(done => boot.addEventListener('click', done, { once: true }))]);
+    await Promise.race([wait(2100), new Promise(done => boot.addEventListener('click', done, { once: true }))]);
     boot.classList.remove('on');
   }
   if (!linked && !isPhone()) openApp('bio');
