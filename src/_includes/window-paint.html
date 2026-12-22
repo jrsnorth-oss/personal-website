@@ -1,0 +1,13 @@
+<section class="window" id="win-paint" aria-label="paint" style="left:320px; top:60px; width:640px; height:500px">
+  {% include "titlebar.html", name: "paint" %}
+  <div class="window-content paint">
+    <div class="paint-tools" id="paint-tools" role="toolbar" aria-label="Paint tools"></div>
+    <div class="paint-stage"><canvas id="paint-canvas" width="960" height="600" aria-label="Drawing canvas"></canvas></div>
+    <div class="paint-bottom">
+      <div class="paint-swatches" id="paint-swatches"></div>
+      <label class="volume">Size <input class="slider" id="paint-size" type="range" min="2" max="60" value="10"></label>
+    </div>
+  </div>
+  <div class="statusbar" id="paint-status">Untitled</div>
+  <div class="resize-handle"></div>
+</section>

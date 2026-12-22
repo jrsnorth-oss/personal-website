@@ -1,0 +1,40 @@
+# jrsnorth.com
+
+A desktop computer in a browser tab. Plain HTML, CSS and JavaScript. Eleventy puts the pieces together and Netlify publishes whatever lands on `main`.
+
+## Run it
+
+```
+npm install
+npm start
+```
+
+Then open http://localhost:8080.
+
+## Change the content
+
+Everything you'd normally edit is in **`src/js/content.js`**: bio, projects, links, blog posts and tracks. One edit updates the desktop, the blog pages, `/plain/` and the RSS feed.
+
+| I want to... | Do this |
+|---|---|
+| Use my own background | Save it in `src/img/`, put the filename in `wallpaper` at the top of `content.js` |
+| Write a post | Add to `blogPosts`. It gets its own page at `/blog/your-slug/` |
+| Hide a post | Add `draft: true` |
+| Add my own music | MP3 in `src/audio/`, then `{ title, artist, src: 'audio/name.mp3' }` in `tracks` |
+| Change the domain | `url` at the top of `content.js` |
+| Swap an icon | `src/_includes/icons.svg`, one `<symbol>` each |
+
+## Where things are
+
+```
+src/index.html          the desktop
+src/_includes/          one file per window, plus icons and overlays
+src/pages/              blog post pages, plain version, feed, sitemap, 404
+src/css/style.css       desktop styles, colours at the top
+src/js/desktop.js       windows, menus, taskbar, wallpaper
+src/js/music.js         the tape deck
+src/js/paint.js  snake.js  terminal.js
+src/js/extras.js        easter eggs and first load
+```
+
+Fonts are Jersey 15 and VT323, both under the SIL Open Font Licence (`src/fonts/LICENCES.txt`).

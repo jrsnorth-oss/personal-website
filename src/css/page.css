@@ -1,0 +1,16 @@
+/* Blog posts, the plain version and the 404 page. */
+@font-face { font-family: Jersey; src: url(../fonts/jersey-15-latin-400-normal.woff2); font-display: swap; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: clamp(1rem, 5vw, 4rem) 1rem; background: #d8c8e0; color: #2a1445; font: 1.0625rem/1.65 Verdana, Geneva, sans-serif; }
+article { max-width: 42rem; margin: auto; padding: clamp(1.25rem, 5vw, 3rem); background: #fffdfa; border: 2px solid #3b1f5c; box-shadow: 6px 6px 0 #b18fd0; }
+h1, h2 { font-family: Jersey, sans-serif; font-weight: 400; line-height: 1; }
+h1 { font-size: clamp(2.5rem, 8vw, 3.5rem); margin: 1rem 0 .5rem; }
+h2 { font-size: 2rem; margin: 2.25rem 0 .5rem; }
+a { color: #7a2f8f; }
+a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible { outline: 3px solid #f0709a; outline-offset: 2px; }
+.nav { margin: 0; font-size: .875rem; }
+.date { color: #6a5580; margin-top: 0; }
+ul { padding-left: 1.2rem; } li { margin: .5rem 0; }
+label { display: block; margin: .75rem 0; }
+input, textarea { display: block; width: 100%; padding: .6rem; font: inherit; border: 2px solid #3b1f5c; background: #fff; }
+button { padding: .6rem 1.5rem; font: inherit; border: 2px solid #3b1f5c; background: #ffb3c8; color: #2a1445; cursor: pointer; }

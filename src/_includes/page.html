@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ heading }}{% if heading != site.title %} | {{ site.title }}{% endif %}</title>
+  <meta name="description" content="{{ summary }}">
+  <link rel="canonical" href="{{ site.url }}{{ page.url }}">
+  <meta property="og:title" content="{{ heading }}">
+  <meta property="og:description" content="{{ summary }}">
+  <meta property="og:image" content="{{ site.url }}/img/share.png">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="/img/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/css/page.css">
+</head>
+<body>
+{{ content }}
+</body>
+</html>

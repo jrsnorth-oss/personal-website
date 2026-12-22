@@ -1,22 +1,7 @@
-<div class="window" id="win-construction" style="top:calc(50vh - 140px); left:calc(50vw - 240px); width:480px; height:280px;">
-  <div class="window-titlebar" onmousedown="startDrag(event,'construction')">
-    <div class="window-titlebar-left"><span class="titlebar-icon">🚧</span> Under Construction</div>
-    <div class="window-controls">
-      <div class="win-btn" onclick="closeWindow('construction')">✕</div>
-    </div>
+<section class="window" id="win-construction" aria-label="under construction" style="left:400px; top:150px; width:480px; height:280px">
+  {% include "titlebar.html", name: "under construction" %}
+  <div class="window-content stripes">
+    <div class="sign"><b>UNDER CONSTRUCTION</b><br>This sign retired in December 2026.<br>It worked hard. Let it rest.</div>
   </div>
- <div class="window-content" style="padding:0; overflow:hidden; position:relative;">
-    <canvas id="construction-canvas" style="position:absolute; inset:0; width:100%; height:100%;"></canvas>
-    <div style="position:relative; z-index:1; display:flex; align-items:center; justify-content:center; height:100%;">
-      <div style="background:#c0c0c0; padding:12px 20px; border:2px solid; border-color:#fff #808080 #808080 #fff; text-align:center;">
-        <div style="font-size:1.2rem; font-weight:bold; margin-bottom:6px">
-          🚧 UNDER CONSTRUCTION 🚧
-        </div>
-        <div style="font-size:0.75rem; line-height:1.6">
-          Welcome to the personal website of Jonathan North<br>
-          Some things might not work yet but it's getting there!
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+  <div class="resize-handle"></div>
+</section>

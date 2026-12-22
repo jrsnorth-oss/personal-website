@@ -1,145 +1,128 @@
 /* =============================================================
-   jrsnorth.co.uk — YOUR CONTENT
+   YOUR CONTENT
    This is the only file you need to edit to update the site.
+   It feeds the desktop, the blog pages, the plain version and
+   the RSS feed.
    ============================================================= */
+
+const site = {
+  os: 'Jonix 26',
+  url: 'https://jrsnorth.com',
+  title: 'Jonathan North',
+  description: 'A small desktop computer that lives in a browser tab. Music that writes itself, a paint program, a terminal and some writing.',
+
+  // Your own background: save it in src/img/ and put the filename here,
+  // e.g. 'my-background.jpg'. It becomes the default for everyone.
+  wallpaper: '',
+};
 
 
 /* -------------------------------------------------------------
-   MUSIC PLAYER
-   Add your tracks here. The player is cosmetic for now —
-   link to SoundCloud/Bandcamp embeds in a future update.
+   MUSIC
+   Two kinds of track:
+
+   1. Generated. Has `bpm` and `chords`. The browser plays it live.
+      Chords are lists of MIDI notes (60 = middle C), one per bar.
+
+   2. A real audio file. Put the MP3 in src/audio/ and use:
+      { title: 'Name', artist: 'You', src: 'audio/name.mp3' },
    ------------------------------------------------------------- */
 
 const tracks = [
-  { title: 'Track Name',     artist: 'Artist', duration: '3:42' },
-  { title: 'Another Track',  artist: 'Artist', duration: '4:15' },
-  { title: 'B-side',         artist: 'Artist', duration: '2:58' },
+  { title: 'Food Court, 2am', artist: 'Jonix', bpm: 72, bars: 40, drums: true,
+    chords: [[53,57,60,64,67], [52,55,59,62,67], [50,53,57,60,64], [55,59,62,65,69]] },
+  { title: 'Dial-up Weather', artist: 'Jonix', bpm: 58, bars: 32, drums: false,
+    chords: [[49,53,56,60,63], [46,49,53,56,60], [42,46,49,53,56], [44,48,51,54,58]] },
+  { title: 'Escalator to Nowhere', artist: 'Jonix', bpm: 84, bars: 48, drums: true,
+    chords: [[57,60,64,67,71], [50,54,57,60,64], [55,59,62,66,69], [48,52,55,59,62]] },
+  { title: 'It Is Now Safe to Turn Off', artist: 'Jonix', bpm: 64, bars: 32, drums: true,
+    chords: [[51,55,58,62,65], [48,51,55,58,62], [44,48,51,55,58], [46,50,53,56,60]] },
 ];
 
 
 /* -------------------------------------------------------------
    PROJECTS
-   Add as many as you like. Status can be anything: Live, WIP,
-   Concept, Abandoned, etc.
+   `opens` launches an app on this desktop (music, paint, terminal...).
+   `url` links out instead. Use one or the other.
    ------------------------------------------------------------- */
 
 const projects = [
   {
-    icon: '🎛️',
-    title: 'Modular Synth Patch Builder',
-    description: 'Web-based modular synth environment. Drag, connect, make noise.',
-    status: 'WIP',
-    tags: 'music, web, audio',
-    url: '',
-  },
-  {
-    icon: '🌐',
-    title: 'This Website',
-    description: "A retro OS in the browser. You're looking at it.",
+    icon: 'computer',
+    title: 'This website',
+    description: 'A desktop operating system in a browser tab. Plain HTML, CSS and JavaScript, no frameworks.',
     status: 'Live',
-    tags: 'web, creative, meta',
-    url: '',
+    url: 'https://github.com/jrsnorth-oss/personal-website',
   },
   {
-    icon: '📻',
-    title: 'Generative Radio',
-    description: 'Algorithmically generated ambient radio station. Never repeats.',
-    status: 'Concept',
-    tags: 'music, generative',
-    url: '',
+    icon: 'music',
+    title: 'Tape Deck',
+    description: 'Four lo-fi tracks with no recordings behind them. Your browser plays the chords live and improvises the tune, so it comes out different every time.',
+    status: 'Live',
+    opens: 'music',
+  },
+  {
+    icon: 'paint',
+    title: 'Paint',
+    description: 'Eight tools, sixteen colours. Hang whatever you make on the desktop as the wallpaper.',
+    status: 'Live',
+    opens: 'paint',
   },
 ];
 
 
 /* -------------------------------------------------------------
    LINKS
-   Replace the url values with your real profiles.
-   Remove any rows you don't want.
+   Only add a link once it goes to your actual profile.
    ------------------------------------------------------------- */
 
 const links = [
-  { icon: '🐦', label: 'Twitter / X',  url: 'https://twitter.com/' },
-  { icon: '📸', label: 'Instagram',     url: 'https://instagram.com/' },
-  { icon: '💻', label: 'GitHub',        url: 'https://github.com/jrsnorth-oss' },
-  { icon: '🎵', label: 'SoundCloud',    url: 'https://soundcloud.com/' },
-  { icon: '🎧', label: 'Bandcamp',      url: 'https://bandcamp.com/' },
-  { icon: '💼', label: 'LinkedIn',      url: 'https://linkedin.com/' },
-  { icon: '📺', label: 'YouTube',       url: 'https://youtube.com/' },
+  { label: 'GitHub', url: 'https://github.com/jrsnorth-oss' },
 ];
 
 
 /* -------------------------------------------------------------
    BLOG POSTS
-   Add new posts at the top (newest first).
-   Body text supports line breaks — just use \n\n between paragraphs.
+   Newest first. Leave a blank line between paragraphs.
+   `slug` is the web address: 'my-post' becomes /blog/my-post/
+   `date` is year-month-day.
+   Add `draft: true` to keep a post off the site.
    ------------------------------------------------------------- */
 
 const blogPosts = [
   {
-    title: 'Why I built a fake OS for my website',
-    date: '14 June 2025',
-    body: `Because real websites are boring. Or at least, most of them are.
+    title: 'Why my website is a fake computer',
+    slug: 'fake-computer',
+    date: '2026-12-22',
+    body: `Most personal websites have a big photo, a paragraph about being curious, and a grid of cards. I wanted one you could poke around in.
 
-Everyone has the same hero section, the same "about me" paragraph, the same project cards in a grid. I wanted something you'd actually poke around in.
+So this one's a computer. The windows drag, the bin has something in it, and there's a file on the desktop called melissa that you shouldn't open.
 
-Building this was genuinely fun. Window dragging, a working snake game, a blue screen easter egg. None of it necessary. All of it worth it.`,
-  },
-  {
-    title: "Making music with code: a beginner's descent",
-    date: '2 May 2025',
-    body: `It starts innocuously. You write a little script to generate some beats. Then you're reading about synthesis algorithms at 2am.
+It started out looking like Windows 95. Navy title bars, battleship grey, the lot. It worked, but it looked like everyone else's Windows 95 joke. Late-nineties Macs and Linux desktops were odder and prettier, so it went that way instead: platinum, lavender, pink, and nothing ending in .exe.
 
-The Web Audio API is surprisingly powerful once you stop fighting it. Oscillators, filters, gain nodes — all wired together like a modular synth in code.
+The first version was one enormous HTML file. Day two was mostly spent finding out why none of the windows would drag. The code was looking for a window called one thing and the page had named it another.
 
-I'm still bad at it. But the interesting stuff rarely requires being good at it first.`,
-  },
-  {
-    title: 'The internet used to be weirder. I miss it.',
-    date: '18 March 2025',
-    body: `In 1999, someone built a website that was just a MIDI file of All Star playing while animated gifs spun. For no reason. Because they could.
+There's still no framework. It's HTML, CSS and JavaScript, the way you'd have done it at the time, except the time didn't have a browser that could improvise lo-fi.
 
-The modern internet is slicker, faster, more accessible, and almost completely devoid of that energy.
-
-Personal websites used to be weird. I'm making mine weird again.`,
+If you find something broken, tell me. There's a contact app.`,
   },
 ];
 
 
 /* -------------------------------------------------------------
-   BIO
-   Plain text, line breaks preserved.
+   ABOUT
    ------------------------------------------------------------- */
 
-const bioText = `=================================
-  ABOUT.TXT
-  Last modified: today
-=================================
+const bioText = `Hi. I'm Jonathan.
 
-Hi. I'm Jonathan.
+I make things, and I find it hard to do just one kind of thing. This is where some of them live.
 
-I make music, build things on the internet,
-and generally find it hard to do just one thing.
+Have a poke around. Double-click an icon, or tap it if you're on a phone. The Tape Deck makes music, Paint does what you'd expect, and the terminal knows more commands than it lets on.
 
-This site is a little home for projects,
-experiments, and whatever I'm into at the moment.
+If something here is broken, that's probably on purpose. Probably.`;
 
-If something here is broken, that's probably
-on purpose. Probably.
 
----
-
-SKILLS.EXE
-  Music production
-  Web development
-  Making things that didn't need to exist
-  but are better for existing
-
----
-
-CURRENTLY:
-  Listening to: [whatever you're into]
-  Building:     something weird
-  Reading:      [book]
-  Mood:         ████████░░ good
-
-=================================`;
+/* Lets the site build read this file too. Leave this bit alone. */
+if (typeof module !== 'undefined') {
+  module.exports = { site, tracks, projects, links, blogPosts, bioText };
+}

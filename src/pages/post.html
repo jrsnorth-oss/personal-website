@@ -1,0 +1,18 @@
+---
+pagination:
+  data: posts
+  size: 1
+  alias: post
+permalink: "/blog/{{ post.slug }}/"
+layout: page.html
+eleventyComputed:
+  heading: "{{ post.title }}"
+  summary: "{{ post.body | paragraphs | first | strip_newlines }}"
+---
+<article>
+  <p class="nav"><a href="/#blog">Back to the desktop</a></p>
+  <h1>{{ post.title }}</h1>
+  <p class="date">{{ post.date | longDate }}</p>
+  {% assign paras = post.body | paragraphs %}{% for p in paras %}<p>{{ p | escape }}</p>
+  {% endfor %}
+</article>

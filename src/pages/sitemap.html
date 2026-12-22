@@ -1,0 +1,8 @@
+---
+permalink: /sitemap.xml
+---
+<?xml version="1.0" encoding="utf-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+<url><loc>{{ site.url }}/</loc></url><url><loc>{{ site.url }}/plain/</loc></url>
+{% for p in posts %}<url><loc>{{ site.url }}/blog/{{ p.slug }}/</loc><lastmod>{{ p.date }}</lastmod></url>
+{% endfor %}</urlset>

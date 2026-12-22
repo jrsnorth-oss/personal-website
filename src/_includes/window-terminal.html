@@ -1,0 +1,8 @@
+<section class="window" id="win-terminal" aria-label="terminal" style="left:340px; top:110px; width:580px; height:400px">
+  {% include "titlebar.html", name: "terminal" %}
+  <div class="window-content term" id="term">
+    <div id="term-out" role="log"></div>
+    <form id="term-form" autocomplete="off"><label for="term-in" id="term-prompt">guest@jonix:~$</label><input id="term-in" type="text" autocapitalize="off" autocorrect="off" spellcheck="false" aria-label="Terminal command"></form>
+  </div>
+  <div class="resize-handle"></div>
+</section>
