@@ -1,0 +1,9 @@
+<section class="window" id="win-bricks" aria-label="bricks" style="left:360px; top:50px; width:516px; height:540px">
+  {% include "titlebar.html", name: "bricks" %}
+  <div class="window-content arcade">
+    <div class="screen-row"><span>Score <b id="bricks-score">0</b></span><span>Level <b id="bricks-level">1</b></span><span>Lives <b id="bricks-lives">3</b></span><span>Best <b id="bricks-best">0</b></span></div>
+    <canvas id="bricks-canvas" width="480" height="380" aria-label="Bricks game"></canvas>
+  </div>
+  <div class="statusbar" id="bricks-status" role="status">Move the mouse or your finger. Arrow keys work too</div>
+  <div class="resize-handle"></div>
+</section>

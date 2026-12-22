@@ -1,0 +1,16 @@
+<section class="window" id="win-today" aria-label="today" style="left:400px; top:70px; width:430px; height:555px">
+  {% include "titlebar.html", name: "today" %}
+  <div class="window-content paper today">
+    <h3 id="today-date"></h3>
+    <p id="today-fact"></p>
+    <div id="today-weather" aria-live="polite"></div>
+    <form id="today-form">
+      <label class="sr-only" for="today-place">Town or city</label>
+      <input class="field" id="today-place" placeholder="Try another town" autocomplete="off" required>
+      <button class="btn">Go</button>
+      <button class="btn" type="button" id="today-near">Near me</button>
+    </form>
+  </div>
+  <div class="statusbar">Weather from <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></div>
+  <div class="resize-handle"></div>
+</section>

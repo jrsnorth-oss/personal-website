@@ -25,6 +25,10 @@ Everything you'd normally edit is in **`src/js/content.js`**: bio, projects, lin
 | Change the domain | `url` at the top of `content.js` |
 | Swap an icon | `src/_includes/icons.svg`, one `<symbol>` each |
 
+## Keeping it light
+
+Only `content.js`, `desktop.js` and `extras.js` load with the page. Each app's script is fetched the first time somebody opens it: see `needs` in the list at the top of `desktop.js`.
+
 ## Where things are
 
 ```
@@ -34,8 +38,8 @@ src/pages/              blog post pages, plain version, feed, sitemap, 404
 src/css/style.css       desktop styles, colours at the top
 src/js/desktop.js       windows, menus, taskbar, wallpaper
 src/js/music.js         the tape deck
-src/js/beats.js  paint.js  terminal.js
-src/js/snake.js  mines.js
+src/js/beats.js  paint.js  terminal.js  today.js
+src/js/snake.js  mines.js  solitaire.js  arcade.js (bricks and ping)
 src/js/screensaver.js  cat.js
 src/js/extras.js        easter eggs and first load
 ```

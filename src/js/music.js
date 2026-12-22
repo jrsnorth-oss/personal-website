@@ -212,7 +212,6 @@ $('music-seek').oninput = () => { seeking = true; };
 $('music-seek').onchange = e => { seeking = false; deck.seek(e.target.value / 1000); };
 $('music-vol').value = store.get('volume') ?? 70;
 $('music-vol').oninput = e => deck.setVolume(e.target.value);
-$('tray-music').onclick = () => openApp('music');
 onClose.music = () => { if (deck.playing) deck.pause(); };   // minimise it to keep listening
 setMenus('music', { File: [close('music')], Play: [['Play / pause', () => deck.toggle()], ['Next track', () => deck.go(1)], ['Previous track', () => deck.go(-1)]] });
 drawTracks();

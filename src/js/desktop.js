@@ -31,28 +31,42 @@ function icon(name) {
 /* -------------------------------------------------------------
    Apps. To add one: make src/_includes/window-NAME.html, include
    it in index.html, add a symbol to icons.svg and a line here.
+   `needs` lists its scripts. They're only fetched when somebody
+   opens the app, so a new app costs nothing until it's used.
    ------------------------------------------------------------- */
 
 const apps = {
   bio:        { label: 'about',      desktop: true },
   projects:   { label: 'projects',   desktop: true },
-  music:      { label: 'tape deck',  desktop: true },
+  music:      { label: 'tape deck',  desktop: true, needs: ['music'] },
   blog:       { label: 'blog',       desktop: true },
+  today:      { label: 'today',      desktop: true, needs: ['today'] },
   links:      { label: 'links',      desktop: true },
   contact:    { label: 'contact',    desktop: true },
-  paint:      { label: 'paint',      desktop: true },
-  terminal:   { label: 'terminal',   desktop: true },
-  beats:      { label: 'beats',      desktop: true },
-  snake:      { label: 'snake',      desktop: true },
-  mines:      { label: 'mines',      desktop: true },
-  pet:        { label: 'pet',        desktop: true },
+  paint:      { label: 'paint',      desktop: true, needs: ['paint'] },
+  terminal:   { label: 'terminal',   desktop: true, needs: ['cat', 'screensaver', 'music', 'terminal'] },
+  beats:      { label: 'beats',      desktop: true, needs: ['music', 'beats'] },
+  snake:      { label: 'snake',      desktop: true, needs: ['snake'] },
+  mines:      { label: 'mines',      desktop: true, needs: ['mines'] },
+  solitaire:  { label: 'solitaire',  desktop: true, needs: ['solitaire'] },
+  bricks:     { label: 'bricks',     desktop: true, needs: ['cat', 'arcade'] },
+  ping:       { label: 'ping',       desktop: true, needs: ['cat', 'arcade'] },
+  pet:        { label: 'pet',        desktop: true, needs: ['pet'] },
   guestbook:  { label: 'guestbook',  desktop: true },
   melissa:    { label: 'melissa',    desktop: true, hidden: true, run: () => triggerMelissa() },
-  appearance: { label: 'appearance', desktop: true },
+  appearance: { label: 'appearance', desktop: true, needs: ['cat', 'screensaver'] },
   bin:        { label: 'bin',        desktop: true },
   construction: { label: 'under construction', hidden: true },
 };
 const onOpen = {}, onClose = {};   // apps can hook in here
+
+// Fetches scripts in order, once each
+const loading = {};
+function load(...files) {
+  return files.reduce((ready, file) => ready.then(() => loading[file] ??= new Promise((done, fail) => {
+    document.head.append(el('script', { src: 'js/' + file + '.js', onload: done, onerror: () => { delete loading[file]; fail(new Error(file)); } }));
+  })), Promise.resolve());
+}
 
 
 /* -------------------------------------------------------------
@@ -77,7 +91,9 @@ function openApp(id) {
   win.classList.remove('shaded');
   if (!$('task-' + id)) addTask(id);
   focusWindow(id);
-  if (onOpen[id]) onOpen[id]();
+  load(...app.needs || []).then(
+    () => { if (win.classList.contains('open')) onOpen[id]?.(); },
+    () => toast('Hmm', `${app.label} didn't load. Check your connection and open it again.`));
   return true;
 }
 
@@ -368,11 +384,15 @@ function confetti(uid) {
     <circle cx="136" cy="44" r="17" fill="#ffd9a0"/><path d="M34 112h38l-19 34z" fill="#c9a0dc"/><path d="M92 82l9 9-9 9-9-9zM12 164h12v12H12zM166 84h9v9h-9z" fill="#3b1f5c"/></pattern></defs><rect width="100%" height="100%" fill="url(#${uid}p)"/></svg>`;
 }
 const day = { sky: ['#b9a2e3', '#f1b9d6', '#ffdccb'], sun: ['#fff0b8', '#ff83ab'], ground: ['#a27fd6', '#e6a9d0'], hills: '#9c7bcd', line: '#ffe6f2', cloud: '#fff4f8' };
+const sea = { sky: ['#7fc9dc', '#bfe9e4', '#fff1d6'], sun: ['#fffbe0', '#ffb59a'], ground: ['#4fb3c4', '#9fe0d8'], hills: '#6fa9cf', line: '#e8fffb', cloud: '#ffffff' };
+const sand = { sky: ['#f0709a', '#ffa98a', '#ffe0a0'], sun: ['#fff6c8', '#ff8f6b'], ground: ['#c4577f', '#f3a07f'], hills: '#8a3f7c', line: '#ffd9b8', cloud: '#ffd3c4' };
 const night = { sky: ['#170b33', '#4a1f78', '#c4498f'], sun: ['#ffe08a', '#ff4f93'], ground: ['#2a1152', '#16082e'], hills: '#1d0d3d', line: '#5fe3e0', cloud: '#8a4aa8', stars: true };
 
 const wallpapers = {
   dusk:     { label: 'Dusk', svg: uid => horizon(day, uid) },
+  seaside:  { label: 'Seaside', svg: uid => horizon(sea, uid) },
   midnight: { label: 'Midnight', svg: uid => horizon(night, uid) },
+  desert:   { label: 'Desert', svg: uid => horizon(sand, uid) },
   confetti: { label: 'Confetti', svg: confetti },
   lavender: { label: 'Lavender', css: 'radial-gradient(ellipse at 30% 40%, #c9a0dc66, transparent 60%), radial-gradient(ellipse at 75% 70%, #ff8fab55, transparent 55%), #d8c8e0' },
 };
@@ -387,7 +407,6 @@ function paintWallpaper(node, id, uid) {
 function setWallpaper(id) {
   if (!wallpapers[id]) return false;
   paintWallpaper($('wallpaper'), id, 'wp');
-  store.set('wallpaper', id);
   drawAppearance(id);
   return true;
 }
@@ -404,7 +423,6 @@ function drawAppearance(current) {
 const accents = { rose: ['#d3b0ea', '#ffb0c5'], mint: ['#a9ecdd', '#d8c2f5'], sunset: ['#ffcf9e', '#ff9fb8'], platinum: ['#dcd5dc', '#dcd5dc'] };
 function setAccent(name) {
   document.documentElement.dataset.accent = name;
-  store.set('accent', name);
   $('accent-list').replaceChildren(...Object.entries(accents).map(([key, [a, b]]) => {
     const bar = el('i'); bar.style.background = `linear-gradient(90deg, ${a}, ${b})`;
     const btn = el('button', {}, bar, key[0].toUpperCase() + key.slice(1));
@@ -415,17 +433,26 @@ function setAccent(name) {
 }
 function setCrt(on) { document.body.classList.toggle('crt', on); $('crt-toggle').checked = on; store.set('crt', on ? 1 : 0); }
 $('crt-toggle').onchange = e => setCrt(e.target.checked);
-setMenus('appearance', { File: [['Reset', () => { setWallpaper(site.wallpaper ? 'custom' : 'dusk'); setAccent('rose'); setCrt(true); }], close('appearance')] });
+setMenus('appearance', { File: [['Surprise me', shuffleLook], close('appearance')] });
 
-setAccent(accents[store.get('accent')] ? store.get('accent') : 'rose');
+// Everyone gets a different look each time they turn up, never the same twice running
+function shuffleLook() {
+  const pick = (list, last) => { const rest = list.filter(x => x !== last); return rest[Math.floor(Math.random() * rest.length)]; };
+  const [paper, accent] = (store.get('look') || '').split(' ');
+  const look = [pick(Object.keys(wallpapers), paper), pick(Object.keys(accents), accent)];
+  setWallpaper(look[0]); setAccent(look[1]);
+  store.set('look', look.join(' '));
+}
+shuffleLook();
 setCrt(store.get('crt') !== '0');
-setWallpaper(store.get('wallpaper')) || setWallpaper(site.wallpaper ? 'custom' : 'dusk');
 
 
 /* -------------------------------------------------------------
    Clock and notifications
    ------------------------------------------------------------- */
 
+$('clock').onclick = () => openApp('today');
+$('tray-music').onclick = () => openApp('music');
 function tickClock() { $('clock').textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); }
 tickClock();
 setInterval(tickClock, 5000);

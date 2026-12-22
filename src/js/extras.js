@@ -74,8 +74,13 @@ async function triggerMelissa() {
 /* ---------- first load ---------- */
 
 // jrsnorth.com/#paint opens Paint, and so on
-function openFromLink() { const id = location.hash.slice(1); if (id.startsWith('beat-')) return loadBeat(id) && openApp('beats'); return Object.hasOwn(apps, id) && !apps[id].run && openApp(id); }
+function openFromLink() { const id = location.hash.slice(1); if (id.startsWith('beat-')) { load('music', 'beats').then(() => loadBeat(id) && openApp('beats')); return true; } return Object.hasOwn(apps, id) && !apps[id].run && openApp(id); }
 window.addEventListener('hashchange', openFromLink);
+
+// The bits that run by themselves can wait until the page has settled
+window.addEventListener('load', () => setTimeout(() => {
+  load('cat', 'screensaver', ...store.get('pet') ? ['pet'] : []).catch(() => {});
+}, 400));
 
 (async function start() {
   const linked = openFromLink();
@@ -90,6 +95,7 @@ window.addEventListener('hashchange', openFromLink);
   if (!store.get('booted')) {
     store.set('booted', 1);
     await wait(2500);
-    if (!deck.playing && !(isPhone() && activeId)) toast('Tape Deck', 'There is music on this computer. Want some?', [['Play it', () => { openApp('music'); deck.play(); }], ['Not now', () => {}]]);
+    await load('music').catch(() => {});   // ready before the click, because Safari won't start sound late
+    if (loading.music && !deck.playing && !(isPhone() && activeId)) toast('Tape Deck', 'There is music on this computer. Want some?', [['Play it', () => { openApp('music'); deck.play(); }], ['Not now', () => {}]]);
   }
 })();

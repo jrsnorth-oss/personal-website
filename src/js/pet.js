@@ -163,6 +163,8 @@
     if (pet.asleep) return say(`${pet.name} is asleep.`);
     say({ mess: 'Somebody has made a mess.', food: `${pet.name} is hungry.`, fun: `${pet.name} is bored.`, energy: `${pet.name} can barely stand up.` }[wants()] || `${pet.name} is pleased to see you.`);
   }
+  const names = ['Biscuit', 'Modem', 'Gary', 'Pickle', 'Floppy', 'Susan', 'Crumpet', 'Pixel', 'Big Dave', 'Noodle', 'Scart', 'Margaret', 'Bleep', 'Turnip', 'Ctrl', 'Mr Buttons', 'Gravy', 'Dongle', 'Keith', 'Marzipan', 'Teletext', 'Beans', 'Colin', 'Spud', 'Minidisc', 'Dumpling', 'Lady Toast', 'Wobble', 'Cathode', 'Nigel', 'Trifle', 'Zip', 'Barbara', 'Sprocket', 'Custard', 'Clive'];
+  $('pet-random').onclick = () => { const rest = names.filter(n => n !== $('pet-name').value); $('pet-name').value = rest[Math.floor(Math.random() * rest.length)]; };
   $('pet-name-form').onsubmit = e => { e.preventDefault(); const n = $('pet-name').value.trim(); if (!n) return; pet.name = n; save(); perform('happy', 1500); say(`${n} it is.`); };
   canvas.onclick = () => { if (act || game || pet.away) return; if (!pet.hatched) act_.warm(); else if (pet.name && !pet.asleep) act_.pat(); save(); refresh(); };
 

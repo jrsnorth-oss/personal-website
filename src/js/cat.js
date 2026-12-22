@@ -10,6 +10,8 @@
     sleep: ['', '', '', '', '', '....oooooo..o..o..', '..oosbbssboooooo..', '.obssbbssbobbbbo..', '.obbbbbbbbooboobo.', 'obbbbbbbbbobbppbo.', 'oosssobbbbbbbbbo..', '.oooooooooooooo...'],
   };
   const draw = pose => { g.clearRect(0, 0, 54, 36); poses[pose].forEach((row, y) => [...row].forEach((c, x) => { if (ink[c]) { g.fillStyle = ink[c]; g.fillRect(x * 3, y * 3, 3, 3); } })); };
+  // Lets other games borrow her
+  window.drawCat = (ctx, pose, x, y, size, flip) => poses[pose].forEach((row, j) => [...row].forEach((c, i) => { if (ink[c]) { ctx.fillStyle = ink[c]; ctx.fillRect(x + (flip ? 17 - i : i) * size, y + j * size, size, size); } }));
   const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
   let x = 420, goal = null, mood = 'sit', until = 0, timer = null, tick = 0, quiet;
 
