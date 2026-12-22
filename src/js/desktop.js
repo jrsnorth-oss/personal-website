@@ -45,6 +45,7 @@ const apps = {
   beats:      { label: 'beats',      desktop: true },
   snake:      { label: 'snake',      desktop: true },
   mines:      { label: 'mines',      desktop: true },
+  pet:        { label: 'pet',        desktop: true },
   guestbook:  { label: 'guestbook',  desktop: true },
   melissa:    { label: 'melissa',    desktop: true, hidden: true, run: () => triggerMelissa() },
   appearance: { label: 'appearance', desktop: true },
@@ -192,7 +193,7 @@ function dragFrom(handle, win, move) {
    ------------------------------------------------------------- */
 
 function desktopIcon(id) {
-  const btn = el('button', { className: 'icon' }, icon(id), el('span', { textContent: apps[id].label }));
+  const btn = el('button', { className: 'icon', id: 'icon-' + id }, icon(id), el('span', { textContent: apps[id].label }));
   let touched = false;
   const select = on => { document.querySelectorAll('.icon.selected').forEach(i => i.classList.remove('selected')); if (on) btn.classList.add('selected'); };
   btn.onpointerdown = e => { touched = e.pointerType !== 'mouse'; };

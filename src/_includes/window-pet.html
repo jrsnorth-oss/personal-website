@@ -1,0 +1,12 @@
+<section class="window" id="win-pet" aria-label="pet" style="left:420px; top:60px; width:360px; height:560px">
+  {% include "titlebar.html", name: "pet" %}
+  <div class="window-content pet">
+    <canvas id="pet-screen" width="80" height="60" role="img" aria-label="Your pet"></canvas>
+    <p id="pet-says" role="status"></p>
+    <form id="pet-name-form" hidden><label>Name <input class="field" id="pet-name" maxlength="12" autocomplete="off" required></label><button class="btn btn-main">That's the one</button></form>
+    <div id="pet-meters"></div>
+    <div id="pet-buttons"></div>
+  </div>
+  <div class="statusbar" id="pet-status"></div>
+  <div class="resize-handle"></div>
+</section>
