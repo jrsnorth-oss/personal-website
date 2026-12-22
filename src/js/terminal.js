@@ -14,6 +14,17 @@
 
   const appFor = name => Object.keys(apps).find(id => id === name || apps[id].label.replace(' ', '') === name || apps[id].label === name);
 
+  const fortunes = [
+    'You will find the thing you lost. It will be in the first place you looked.',
+    'A great opportunity is coming. It will want a cover letter.',
+    'Back up your files. No reason.',
+    'Someone is thinking about you. They want their charger back.',
+    'Today is a good day to close some tabs.',
+    'You will soon be asked to accept cookies.',
+    'The answer is yes, but not to that question.',
+    'Turn it off and on again. This applies more widely than you think.',
+  ];
+
   const commands = {
     help: () => `ls            list files
 cat FILE      read one
@@ -25,7 +36,7 @@ clear, date, echo, history, whoami, exit
 
 There are others.`,
     ls: () => Object.keys(files).join('\n'),
-    cat: name => !name ? 'cat: which file?' : files[name] ? files[name]() : `cat: ${name}: no such file`,
+    cat: name => !name ? (setCat(true), 'here she is.') : files[name] ? files[name]() : `cat: ${name}: no such file`,
     open: (...name) => { name = name.join(' '); const id = appFor(name); if (!id) return `open: can't find "${name}"`; openApp(id); },
     play: () => { deck.play(); return 'playing: ' + deck.song.title; },
     pause: () => { deck.pause(); return 'paused'; },
@@ -57,6 +68,10 @@ There are others.`,
     melissa: () => triggerMelissa(),
     snake: () => { openApp('snake'); },
     hello: () => 'hello',
+    screensaver: () => { setTimeout(startSaver, 300); },
+    flip: () => Math.random() < .5 ? 'heads' : 'tails',
+    fortune: () => fortunes[Math.floor(Math.random() * fortunes.length)],
+    cowsay: (...words) => { const t = words.join(' ') || 'moo'; const bar = '-'.repeat(t.length + 2); return ` ${bar}\n< ${t} >\n ${bar}\n    \\  ^__^\n     \\ (oo)\\_______\n       (__)\\       )\\/\\\n           ||----w |\n           ||     ||`; },
   };
 
   function run(line) {

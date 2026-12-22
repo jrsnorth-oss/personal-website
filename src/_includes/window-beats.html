@@ -1,0 +1,15 @@
+<section class="window" id="win-beats" aria-label="beats" style="left:330px; top:60px; width:660px; height:500px">
+  {% include "titlebar.html", name: "beats" %}
+  <div class="window-content beats">
+    <div class="transport">
+      <button class="btn btn-main" id="beats-play">Play</button>
+      <button class="btn" id="beats-random">Surprise me</button>
+      <button class="btn" id="beats-clear">Clear</button>
+      <label class="volume">Speed <input class="slider" id="beats-speed" type="range" min="50" max="160" value="82"></label>
+    </div>
+    <div id="beats-grid" role="group" aria-label="Beat grid"></div>
+    <div class="row-end"><button class="btn" id="beats-share">Copy link to this beat</button></div>
+  </div>
+  <div class="statusbar" id="beats-status" role="status">Click or drag across squares. Every note goes with every other note.</div>
+  <div class="resize-handle"></div>
+</section>

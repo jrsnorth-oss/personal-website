@@ -20,6 +20,7 @@ Everything you'd normally edit is in **`src/js/content.js`**: bio, projects, lin
 | Use my own background | Save it in `src/img/`, put the filename in `wallpaper` at the top of `content.js` |
 | Write a post | Add to `blogPosts`. It gets its own page at `/blog/your-slug/` |
 | Hide a post | Add `draft: true` |
+| Put a guestbook message up | They arrive by email as 'Guestbook entry'. Copy it into `guestbook` |
 | Add my own music | MP3 in `src/audio/`, then `{ title, artist, src: 'audio/name.mp3' }` in `tracks` |
 | Change the domain | `url` at the top of `content.js` |
 | Swap an icon | `src/_includes/icons.svg`, one `<symbol>` each |
@@ -33,7 +34,9 @@ src/pages/              blog post pages, plain version, feed, sitemap, 404
 src/css/style.css       desktop styles, colours at the top
 src/js/desktop.js       windows, menus, taskbar, wallpaper
 src/js/music.js         the tape deck
-src/js/paint.js  snake.js  terminal.js
+src/js/beats.js  paint.js  terminal.js
+src/js/snake.js  mines.js
+src/js/screensaver.js  cat.js
 src/js/extras.js        easter eggs and first load
 ```
 

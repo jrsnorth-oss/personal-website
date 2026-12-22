@@ -111,6 +111,17 @@ If you find something broken, tell me. There's a contact app.`,
 
 
 /* -------------------------------------------------------------
+   GUESTBOOK
+   Messages arrive in your inbox as 'Guestbook entry'. To put one
+   up, copy it in here, newest first:
+   { name: 'Someone', date: '2026-12-31', message: 'Nice computer.' },
+   ------------------------------------------------------------- */
+
+const guestbook = [
+];
+
+
+/* -------------------------------------------------------------
    ABOUT
    ------------------------------------------------------------- */
 
@@ -125,5 +136,5 @@ If something here is broken, that's probably on purpose. Probably.`;
 
 /* Lets the site build read this file too. Leave this bit alone. */
 if (typeof module !== 'undefined') {
-  module.exports = { site, tracks, projects, links, blogPosts, bioText };
+  module.exports = { site, tracks, projects, links, blogPosts, guestbook, bioText };
 }

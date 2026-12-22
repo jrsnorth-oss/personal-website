@@ -42,7 +42,11 @@ const apps = {
   contact:    { label: 'contact',    desktop: true },
   paint:      { label: 'paint',      desktop: true },
   terminal:   { label: 'terminal',   desktop: true },
-  snake:      { label: 'snake',      desktop: true },
+  beats:      { label: 'beats',      desktop: true },
+  games:      { label: 'games',      desktop: true },
+  snake:      { label: 'snake',      game: true },
+  mines:      { label: 'mines',      game: true },
+  guestbook:  { label: 'guestbook',  desktop: true },
   melissa:    { label: 'melissa',    desktop: true, hidden: true, run: () => triggerMelissa() },
   appearance: { label: 'appearance', desktop: true },
   bin:        { label: 'bin',        desktop: true },
@@ -294,6 +298,15 @@ function showPost(p) {
 showPosts();
 setMenus('blog', { File: [['All posts', showPosts], close('blog')] });
 
+const games = Object.keys(apps).filter(id => apps[id].game);
+games.forEach(id => { const row = el('button', { className: 'row' }, icon(id), apps[id].label); row.onclick = () => openApp(id); $('games-list').append(row); });
+$('games-status').textContent = plural(games.length, 'game');
+setMenus('games', { File: [close('games')] });
+
+if (guestbook.length) {
+  $('guestbook-list').append(...guestbook.map(g => el('div', { className: 'entry' }, el('b', { textContent: g.name }), el('small', { textContent: longDate(g.date) }), el('p', { textContent: g.message }))));
+} else $('guestbook-list').append(el('p', { className: 'empty', textContent: "Nobody's signed it yet. Be the first." }));
+
 const binItem = (iconName, label, action) => { const row = el('button', { className: 'row' }, icon(iconName), label); row.onclick = action; $('bin-list').append(row); };
 binItem('construction', 'under_construction.gif', () => openApp('construction'));
 binItem('computer', 'windows_95_theme.tar.gz', () => triggerBSOD());
@@ -304,21 +317,25 @@ setMenus('bin', { File: [['Empty bin', () => toast('Bin', "It's sentimental. Lea
    Contact form
    ------------------------------------------------------------- */
 
-$('contact-form').addEventListener('submit', async e => {
+// Contact and guestbook both arrive by email, through Formspree
+async function sendForm(e, status, thanks) {
   e.preventDefault();
   const form = e.target, send = form.querySelector('[type=submit]');
   send.disabled = true;
-  $('contact-status').textContent = 'Sending...';
+  status.textContent = 'Sending...';
   try {
     const res = await fetch(form.action, { method: 'POST', body: new FormData(form), headers: { Accept: 'application/json' } });
     if (!res.ok) throw new Error(res.status);
     form.reset();
-    $('contact-status').textContent = 'Sent. Thanks for getting in touch.';
+    status.textContent = thanks;
   } catch {
-    $('contact-status').textContent = "That didn't send. Your message is still here, so try again in a minute.";
+    status.textContent = "That didn't send. Your message is still here, so try again in a minute.";
   }
   send.disabled = false;
-});
+}
+$('contact-form').onsubmit = e => sendForm(e, $('contact-status'), 'Sent. Thanks for getting in touch.');
+$('guestbook-form').onsubmit = e => sendForm(e, $('guestbook-status'), "Signed. It'll show up here once I've read it.");
+setMenus('guestbook', { File: [close('guestbook')] });
 setMenus('contact', { File: [['Send', () => $('contact-form').requestSubmit()], close('contact')] });
 
 

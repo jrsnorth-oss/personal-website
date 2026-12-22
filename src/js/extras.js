@@ -74,7 +74,7 @@ async function triggerMelissa() {
 /* ---------- first load ---------- */
 
 // jrsnorth.com/#paint opens Paint, and so on
-function openFromLink() { const id = location.hash.slice(1); return Object.hasOwn(apps, id) && !apps[id].run && openApp(id); }
+function openFromLink() { const id = location.hash.slice(1); if (id.startsWith('beat-')) return loadBeat(id) && openApp('beats'); return Object.hasOwn(apps, id) && !apps[id].run && openApp(id); }
 window.addEventListener('hashchange', openFromLink);
 
 (async function start() {

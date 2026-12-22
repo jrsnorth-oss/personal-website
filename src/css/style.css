@@ -38,7 +38,7 @@
 html, body { height: 100%; overflow: hidden; }
 body { font: .8125rem/1.5 var(--body); color: var(--ink); background: #d8c8e0; -webkit-user-select: none; user-select: none; }
 button, input, textarea { font: inherit; color: inherit; }
-button { cursor: pointer; }
+button { cursor: pointer; -webkit-tap-highlight-color: transparent; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 .sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 .skip:focus { width: auto; height: auto; clip-path: none; z-index: 20000; top: .5rem; left: .5rem; padding: .5rem 1rem; background: var(--paper); }
@@ -263,3 +263,37 @@ button { cursor: pointer; }
   .overlay { font-size: 1.1rem; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
+
+/* ---------- beats ---------- */
+#beats-grid { display: grid; grid-template-columns: 2.9rem repeat(16, minmax(0, 1fr)); gap: 3px; margin-bottom: .75rem; touch-action: none; align-items: center; }
+#beats-grid span { font-size: .75rem; }
+#beats-grid button { height: 1.8rem; border: 1px solid var(--line); background: #f4eef6; }
+#beats-grid button.beat { background: #dfd0ea; }
+#beats-grid button.now { background: #c6fbf3; }
+#beats-grid button[aria-pressed=true] { background: var(--accent); }
+#beats-grid button[aria-pressed=true].now { background: #f0709a; }
+
+/* ---------- guestbook ---------- */
+.guestbook { display: flex; flex-direction: column; gap: .8rem; }
+#guestbook-list { flex: 1; min-height: 7rem; overflow: auto; }
+#guestbook-form { display: grid; gap: .6rem; }
+.entry { padding: .8rem 1rem; border-bottom: 1px solid var(--chrome-dark); -webkit-user-select: text; user-select: text; overflow-wrap: anywhere; }
+.entry b { font: 400 1.35rem/1 var(--title); } .entry small { margin-left: .6rem; color: var(--muted); font-size: .75rem; } .entry p { margin-top: .3rem; }
+.empty { padding: 1.4rem 1rem; color: var(--muted); }
+
+/* ---------- mines ---------- */
+.mines .screen-row { align-items: center; margin-bottom: .6rem; } .mines .btn[aria-pressed=true] { background: var(--bar-to); box-shadow: var(--sunken); }
+#mines-grid { display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line); max-width: 30rem; margin: auto; touch-action: manipulation; -webkit-touch-callout: none; }
+#mines-grid button { aspect-ratio: 1; border: 0; padding: 0; background: var(--chrome); box-shadow: var(--raised); font: 400 1.5rem/1 var(--title); display: grid; place-items: center; }
+#mines-grid button:focus-visible { outline-offset: -3px; }
+#mines-grid .open { background: var(--paper); box-shadow: none; } #mines-grid .mine { background: var(--screen); box-shadow: none; } #mines-grid .mine::after { content: ''; width: 45%; aspect-ratio: 1; border-radius: 50%; background: var(--pink); }
+#mines-grid .mine svg { display: none; } #mines-grid .boom { background: #e0453a; } #mines-grid .found { background: #b9efdd; }
+.n1 { color: #2d62c8; } .n2 { color: #1f7a69; } .n3 { color: #c22f5e; } .n4 { color: #6b3fa0; } .n5, .n6, .n7, .n8 { color: #8a3a1e; }
+
+/* ---------- screensaver and cat ---------- */
+#screensaver { position: fixed; inset: 0; z-index: 95000; display: none; background: #14081f; cursor: none; } #screensaver.on { display: block; }
+.saver-row { display: flex; gap: .5rem; margin: .5rem 0 1rem; } .saver-row .field { margin: 0; flex: 1; }
+select.field { appearance: auto; } .check + .check { margin-top: .5rem; }
+#cat { position: absolute; bottom: 0; z-index: 4; display: none; cursor: pointer; image-rendering: pixelated; } #cat.on { display: block; }
+#cat-says { position: absolute; bottom: 42px; z-index: 4; padding: .05rem .5rem; background: var(--paper); border: 1px solid var(--line); font: 1.1rem/1.3 var(--mono); opacity: 0; pointer-events: none; } #cat-says.on { opacity: 1; }
+@media (max-width: 700px) { #beats-grid { grid-template-columns: 2.2rem repeat(16, minmax(0, 1fr)); gap: 2px; } #beats-grid button { height: 2.3rem; } .beats .transport { flex-wrap: wrap; } .beats .volume { flex: 1 0 100%; margin: .3rem 0 0; } select.field { font-size: 16px; } }

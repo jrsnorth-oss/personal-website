@@ -1,0 +1,9 @@
+<section class="window" id="win-mines" aria-label="mines" style="left:440px; top:80px; width:350px; height:470px">
+  {% include "titlebar.html", name: "mines" %}
+  <div class="window-content mines">
+    <div class="screen-row"><span>Left <b id="mines-left">10</b></span><button class="btn" id="mines-flag" aria-pressed="false">Flag mode</button><span>Time <b id="mines-time">0</b></span></div>
+    <div id="mines-grid" role="group" aria-label="Minefield"></div>
+  </div>
+  <div class="statusbar" id="mines-status" role="status">Right-click to plant a flag</div>
+  <div class="resize-handle"></div>
+</section>

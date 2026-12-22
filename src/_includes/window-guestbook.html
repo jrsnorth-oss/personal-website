@@ -1,0 +1,15 @@
+<section class="window" id="win-guestbook" aria-label="guestbook" style="left:370px; top:60px; width:440px; height:520px">
+  {% include "titlebar.html", name: "guestbook" %}
+  <div class="window-content guestbook">
+    <div class="inset" id="guestbook-list"></div>
+    <form id="guestbook-form" action="https://formspree.io/f/mykqnpgy" method="POST">
+      <label>Name <input class="field" id="guestbook-name" name="name" maxlength="40" autocomplete="nickname" required></label>
+      <label>Message <textarea class="field" id="guestbook-message" name="message" rows="3" maxlength="280" required></textarea></label>
+      <input type="hidden" name="_subject" value="Guestbook entry">
+      <input class="hp" type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <div class="row-end"><button class="btn btn-main" type="submit">Sign it</button></div>
+    </form>
+  </div>
+  <div class="statusbar" id="guestbook-status" role="status">I read these before they go up</div>
+  <div class="resize-handle"></div>
+</section>
