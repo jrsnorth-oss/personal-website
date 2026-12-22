@@ -43,9 +43,8 @@ const apps = {
   paint:      { label: 'paint',      desktop: true },
   terminal:   { label: 'terminal',   desktop: true },
   beats:      { label: 'beats',      desktop: true },
-  games:      { label: 'games',      desktop: true },
-  snake:      { label: 'snake',      game: true },
-  mines:      { label: 'mines',      game: true },
+  snake:      { label: 'snake',      desktop: true },
+  mines:      { label: 'mines',      desktop: true },
   guestbook:  { label: 'guestbook',  desktop: true },
   melissa:    { label: 'melissa',    desktop: true, hidden: true, run: () => triggerMelissa() },
   appearance: { label: 'appearance', desktop: true },
@@ -297,11 +296,6 @@ function showPost(p) {
 }
 showPosts();
 setMenus('blog', { File: [['All posts', showPosts], close('blog')] });
-
-const games = Object.keys(apps).filter(id => apps[id].game);
-games.forEach(id => { const row = el('button', { className: 'row' }, icon(id), apps[id].label); row.onclick = () => openApp(id); $('games-list').append(row); });
-$('games-status').textContent = plural(games.length, 'game');
-setMenus('games', { File: [close('games')] });
 
 if (guestbook.length) {
   $('guestbook-list').append(...guestbook.map(g => el('div', { className: 'entry' }, el('b', { textContent: g.name }), el('small', { textContent: longDate(g.date) }), el('p', { textContent: g.message }))));
