@@ -59,7 +59,10 @@
   // Steps through the list in a jumbled order, the same for everyone on the same day
   window.factOfTheDay = () => { const d = now(), day = Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000; return facts[day * 23 % facts.length]; };
 
-  const F = /-(US|BS|BZ|KY|PW|LR)$/.test(navigator.language) ? '&temperature_unit=fahrenheit' : '';
+  // Fahrenheit for people in the US, going by time zone. Plenty of browsers outside it are set to US English
+  const zoneNow = Intl.DateTimeFormat().resolvedOptions().timeZone || '';
+  const inUS = /^(America\/(New_York|Detroit|Chicago|Denver|Boise|Phoenix|Los_Angeles|Anchorage|Juneau|Sitka|Metlakatla|Yakutat|Nome|Adak|Menominee|Indiana\/.*|Kentucky\/.*|North_Dakota\/.*|Indianapolis|Louisville)|Pacific\/Honolulu|US\/.*)$/.test(zoneNow);
+  const unit = () => store.get('unit') || (inUS ? 'F' : 'C');
   const kinds = [[0, 'sun', 'Clear'], [1, 'part', 'Mostly clear'], [2, 'part', 'Some cloud'], [3, 'cloud', 'Cloudy'], [48, 'fog', 'Foggy'], [57, 'rain', 'Drizzle'], [67, 'rain', 'Rain'], [77, 'snow', 'Snow'], [82, 'rain', 'Showers'], [86, 'snow', 'Snow showers'], [99, 'storm', 'Thunderstorms']];
   const kind = code => kinds.find(([top]) => code <= top) || kinds[3];
   const cloud = c => `<path d="M9 23q-5 0-5-4.500t5-4.500q1-5.500 6.500-5.500 5 0 6.300 5Q28 13.500 28 18.300 28 23 23 23z" fill="${c}"/>`;
@@ -83,7 +86,7 @@
     const r = results.find(x => x.timezone === zone) || results[0];
     return r && { name: r.name, lat: r.latitude, lon: r.longitude };
   }
-  let turn = 0;
+  let turn = 0, last = null;
   async function show(getPlace, remember) {
     const mine = ++turn;
     note('Looking out of the window...');
@@ -91,12 +94,13 @@
       const place = await getPlace();
       if (mine !== turn) return;
       if (!place) return note("Couldn't find that one. Check the spelling, or try somewhere bigger nearby.");
-      const w = await ask(`https://api.open-meteo.com/v1/forecast?latitude=${place.lat.toFixed(2)}&longitude=${place.lon.toFixed(2)}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=4&wind_speed_unit=mph${F}`);
+      last = place;
+      const w = await ask(`https://api.open-meteo.com/v1/forecast?latitude=${place.lat.toFixed(2)}&longitude=${place.lon.toFixed(2)}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=4&wind_speed_unit=mph${unit() === 'F' ? '&temperature_unit=fahrenheit' : ''}`);
       if (mine !== turn) return;
       if (remember) store.set('place', JSON.stringify(place));
       const c = w.current, d = w.daily, [, look, words] = kind(c.weather_code), deg = n => Math.round(n) + '°';
       box.replaceChildren(
-        el('div', { className: 'now' }, picture(look === 'sun' && !c.is_day ? 'moon' : look, 84), el('div', {}, el('b', { textContent: deg(c.temperature_2m) }), el('span', { textContent: `${words} ${place.name === 'you' ? 'near you' : 'in ' + place.name}` }), el('small', { textContent: `Feels like ${deg(c.apparent_temperature)}, wind ${Math.round(c.wind_speed_10m)} mph` }))),
+        el('div', { className: 'now' }, picture(look === 'sun' && !c.is_day ? 'moon' : look, 84), el('div', {}, el('b', { textContent: deg(c.temperature_2m) + unit() }), el('span', { textContent: `${words} ${place.name === 'you' ? 'near you' : 'in ' + place.name}` }), el('small', { textContent: `Feels like ${deg(c.apparent_temperature)}, wind ${Math.round(c.wind_speed_10m)} mph` }))),
         el('div', { className: 'next' }, ...d.time.map((day, i) => el('div', {}, el('span', { textContent: i ? new Date(day + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short' }) : 'Today' }), picture(kind(d.weather_code[i])[1], 38), el('span', { textContent: `${deg(d.temperature_2m_max[i])} / ${deg(d.temperature_2m_min[i])}` }), el('small', { textContent: `${d.precipitation_probability_max[i] ?? 0}% rain` })))));
       seen = Date.now();
     } catch { if (mine === turn) note("The weather didn't load. You could try an actual window."); }
@@ -157,5 +161,6 @@
     history();
     if (Date.now() - seen > 1800000) home();
   };
-  setMenus('today', { File: [close('today')] });
+  const use = u => () => { store.set('unit', u); if (last) show(async () => last); };
+  setMenus('today', { File: [close('today')], Units: [['Celsius', use('C')], ['Fahrenheit', use('F')]] });
 }
