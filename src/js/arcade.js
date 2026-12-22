@@ -97,7 +97,7 @@ function arcade(id, canvas, { step, draw, press }) {
       drops.forEach(d => { g.fillStyle = d.kind === 'wide' ? '#7df3e1' : '#ff9dbb'; g.fillRect(d.x - 13, d.y - 7, 26, 14); g.fillStyle = '#2a1445'; g.font = '14px Jersey, sans-serif'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(d.kind === 'wide' ? 'wide' : '+2', d.x, d.y); });
       const w = batWidth(); g.fillStyle = '#d3b0ea'; g.fillRect(bat - w / 2, H - 22, w, 9); g.fillStyle = '#ff9dbb'; g.fillRect(bat - w / 2, H - 22, 9, 9); g.fillRect(bat + w / 2 - 9, H - 22, 9, 9);
       balls.forEach(b => { g.fillStyle = '#fff'; g.beginPath(); g.arc(b.x, b.y, 5.5, 0, 7); g.fill(); });
-      const text = { ready: ['Click to launch'], clear: ['Level ' + (level + 1) + ' cleared', 'Click for the next one'], over: ['Game over', score + ' points. Click to go again'] }[mode];
+      const text = { ready: ['Click to launch'], clear: ['Level ' + (level + 1) + ' cleared', 'Click for the next one'], over: ['Game over', score + ' points. Click to play again'] }[mode];
       if (text) { g.textAlign = 'center'; g.textBaseline = 'middle'; text.forEach((t, i) => { g.fillStyle = i ? '#d3b0ea' : '#fff'; g.font = (i ? 20 : 34) + 'px Jersey, sans-serif'; g.fillText(isPhone() ? t.replace('Click', 'Tap') : t, W / 2, 250 + i * 32); }); }
     },
   });
@@ -116,8 +116,8 @@ function arcade(id, canvas, { step, draw, press }) {
   function fresh() { you = cat = 0; me = her = H / 2; mode = 'ready'; bored = 0; nextBored = 5; serve(1); ball.vx = 0; show(); line = ''; }
   function point(mine) {
     mine ? you++ : cat++; show();
-    if (you === WIN || cat === WIN) { mode = 'over'; say(mine ? 'She meant to do that.' : 'She is unbearable now.', 99); return; }
-    say(mine ? ['hmph', '...', 'she was not looking'][you % 3] : ['mrrp!', 'prrrr', 'mew'][cat % 3]);
+    if (you === WIN || cat === WIN) { mode = 'over'; return; }
+    say(mine ? ['hmph', '...', 'mew'][you % 3] : ['mrrp!', 'prrrr', 'mew'][cat % 3]);
     serve(mine ? 1 : -1);
   }
   arcade('ping', canvas, {
@@ -130,7 +130,7 @@ function arcade(id, canvas, { step, draw, press }) {
       if (mode !== 'play') return;
       // Tab's good at this. She just has other things on her mind
       nextBored -= dt; bored -= dt;
-      if (nextBored < 0) { bored = .7 + Math.random() * .7; nextBored = 4 + Math.random() * 6; say(['*licks paw*', '*sees a bird*', '*forgets*'][Math.floor(Math.random() * 3)], bored); }
+      if (nextBored < 0) { bored = .7 + Math.random() * .7; nextBored = 4 + Math.random() * 6; say('*licks paw*', bored); }
       if (bored <= 0) { const goal = ball.vx > 0 ? ball.y + aim : H / 2, gap = goal - her; her += Math.sign(gap) * Math.min(Math.abs(gap), (185 + rally * 5) * dt); }
       her = hold(her);
       for (let i = 0; i < 4; i++) {
@@ -153,7 +153,7 @@ function arcade(id, canvas, { step, draw, press }) {
       if (mode === 'play') { g.fillStyle = '#fff'; g.fillRect(ball.x - 5, ball.y - 5, 10, 10); }
       g.textAlign = 'center'; g.textBaseline = 'middle';
       if (lineFor > 0 && mode === 'play') { g.font = '20px VT, monospace'; g.fillStyle = '#d3b0ea'; g.fillText(line, W - 110, her > 60 ? her - 44 : her + 48); }
-      if (mode !== 'play') { const click = isPhone() ? 'Tap' : 'Click'; g.font = '34px Jersey, sans-serif'; g.fillStyle = '#fff'; g.fillText(mode === 'over' ? (you > cat ? 'You beat Tab' : 'Tab wins') : 'You against Tab', W / 2 - 20, 130); g.font = '20px Jersey, sans-serif'; g.fillStyle = '#d3b0ea'; g.fillText(mode === 'over' ? `${line} ${click} to go again` : `${click} to start`, W / 2 - 20, 162); }
+      if (mode !== 'play') { const click = isPhone() ? 'Tap' : 'Click'; g.font = '34px Jersey, sans-serif'; g.fillStyle = '#fff'; g.fillText(mode === 'over' ? (you > cat ? 'You beat Tab' : 'Tab wins') : 'You against Tab', W / 2 - 20, 130); g.font = '20px Jersey, sans-serif'; g.fillStyle = '#d3b0ea'; g.fillText(mode === 'over' ? `${click} to play again` : `${click} to start`, W / 2 - 20, 162); }
     },
   });
   fresh();

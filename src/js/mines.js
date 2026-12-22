@@ -58,7 +58,7 @@
     over = true; clearInterval(clock);
     const time = Math.max(1, seconds());
     squares.forEach((s, i) => { if (s.mine) { if (!won) s.open = true; s.node.classList.add(won ? 'found' : 'mine'); label(i); } });
-    if (!won) { $('mines-status').textContent = 'Boom. File, New game to go again.'; return; }
+    if (!won) { $('mines-status').textContent = 'You hit a mine. Choose File, New game to try again.'; return; }
     const best = +store.get('mines-' + level) || Infinity;
     if (time < best) store.set('mines-' + level, time);
     $('mines-status').textContent = `Cleared in ${time} second${time === 1 ? '' : 's'}${time < best ? '. New best.' : '.'}`;

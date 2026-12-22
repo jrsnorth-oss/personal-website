@@ -1,7 +1,7 @@
 /* =============================================================
    The pet. It lives in one browser, in real time, so it gets
    hungry while the tab is shut. It can't die. If it's ignored for
-   long enough it goes on holiday and sends a postcard.
+   long enough it goes on holiday.
    ============================================================= */
 {
   const HOUR = 3600000, DAY = 24 * HOUR;
@@ -108,16 +108,16 @@
     warm() {
       pet.warmth++;
       perform('happy', 500);
-      if (pet.warmth < 8) return say(['It wobbled.', 'Something moved in there.', 'Warmer.', 'Definitely alive.', 'A crack!', 'A bigger crack!', 'Nearly...'][pet.warmth - 1]);
-      Object.assign(pet, { hatched: Date.now(), seen: Date.now() }); say('Hello, you. What shall we call it?');
+      if (pet.warmth < 8) return say(['It moved.', 'It moved again.', 'Getting warmer.', 'It wobbled.', 'A small crack.', 'A bigger crack.', 'Nearly there.'][pet.warmth - 1]);
+      Object.assign(pet, { hatched: Date.now(), seen: Date.now() }); say("It's hatched! What would you like to call it?");
     },
-    feed() { if (pet.food > 92) return say(`${called()} is full. It looked at the food, then at you.`); perform('eat', 1500, () => { pet.food = clamp(pet.food + 28); say(`${called()} ate the lot.`); }); say('Munch.'); },
-    clean() { if (!pet.mess) return say('Spotless already.'); perform('wash', 1300, () => { pet.mess = 0; pet.fun = clamp(pet.fun + 4); say('Much better.'); }); say('Scrub scrub.'); },
+    feed() { if (pet.food > 92) return say(`${called()} is full.`); perform('eat', 1500, () => { pet.food = clamp(pet.food + 28); say(`${called()} enjoyed that.`); }); say(''); },
+    clean() { if (!pet.mess) return say('Already clean.'); perform('wash', 1300, () => { pet.mess = 0; pet.fun = clamp(pet.fun + 4); say('All clean.'); }); say(''); },
     sleep() { if (pet.energy > 90) return say(`${called()} isn't tired.`); pet.asleep = true; say(`${called()} is asleep.`); },
-    wake() { pet.asleep = false; if (pet.energy < 40) { pet.fun = clamp(pet.fun - 8); say(`${called()} is up, and not happy about it.`); } else say(`${called()} is up.`); },
-    pat() { pet.fun = clamp(pet.fun + 5); perform('happy', 1000); say([`${called()} liked that.`, 'Happy noises.', `${called()} leaned into it.`][Math.floor(Math.random() * 3)]); },
+    wake() { pet.asleep = false; if (pet.energy < 40) { pet.fun = clamp(pet.fun - 8); say(`${called()} is awake, but still tired.`); } else say(`${called()} is awake.`); },
+    pat() { pet.fun = clamp(pet.fun + 5); perform('happy', 1000); say(`${called()} liked that.`); },
     play() { if (pet.energy < 12) return say(`${called()} is too tired to play.`); game = { round: 1, wins: 0, facing: 0 }; say('Which way will it look? Round 1 of 3.'); },
-    call() { Object.assign(pet, { away: false, low: 0, food: 45, fun: 55, energy: 80, mess: 0, seen: Date.now() }); perform('happy', 1400); say(`${called()} came home with a tan. All forgiven.`); },
+    call() { Object.assign(pet, { away: false, low: 0, food: 45, fun: 55, energy: 80, mess: 0, seen: Date.now() }); perform('happy', 1400); say(`${called()} is back.`); },
   };
   function guess(way) {
     if (game.facing) return;
@@ -130,7 +130,7 @@
       game.facing = 0;
       if (++game.round > 3) {
         pet.fun = clamp(pet.fun + 12 + game.wins * 8); pet.energy = clamp(pet.energy - 6); pet.food = clamp(pet.food - 3);
-        const w = game.wins; game = null; perform('happy', 1200); say(`${w} out of 3. ${called()} ${w > 1 ? 'is impressed' : 'had fun anyway'}.`);
+        const w = game.wins; game = null; perform('happy', 1200); say(`${w} out of 3. ${called()} ${w > 1 ? 'is impressed' : 'had fun'}.`);
       } else say(`Which way will it look? Round ${game.round} of 3.`);
       refresh();
     }, 1000);
@@ -152,28 +152,28 @@
     $('pet-meters').hidden = !pet.hatched || pet.away || naming;
     if (!$('pet-meters').children.length) ['food', 'fun', 'energy'].forEach(k => $('pet-meters').append(el('span', { textContent: k[0].toUpperCase() + k.slice(1) }), el('meter', { id: 'pet-' + k, max: 100, low: 30, optimum: 100 })));
     ['food', 'fun', 'energy'].forEach(k => { $('pet-' + k).value = pet[k]; $('pet-' + k).setAttribute('aria-label', k); });
-    const days = Math.floor(age() / DAY), hours = Math.floor(age() / HOUR), kind = { baby: 'a baby', kid: 'a kid', grown: { fancy: 'grown up, and rather elegant', round: 'grown up, and nicely round', scruffy: 'grown up, and a bit scruffy' }[type()] }[stage()];
-    $('pet-status').textContent = !pet.hatched ? 'An egg. It needs warming up' : pet.away ? 'On holiday' : `${pet.name ? pet.name + ' is ' : 'It is '}${kind}. ${days ? plural(days, 'day') : hours ? plural(hours, 'hour') : 'Brand new'}${days || hours ? ' old' : ''}`;
-    $('icon-pet').classList.toggle('needs', !!wants());
+    const days = Math.floor(age() / DAY), hours = Math.floor(age() / HOUR), kind = { baby: 'a baby', kid: 'a kid', grown: 'grown up' }[stage()];
+    $('pet-status').textContent = !pet.hatched ? 'An egg. It needs warming up' : pet.away ? 'On holiday' : `${pet.name ? pet.name + ' is ' : 'It is '}${kind}. ${days ? plural(days, 'day') : hours ? plural(hours, 'hour') : 'Just hatched'}${days || hours ? ' old' : ''}`;
+    ['icon-games', 'game-pet'].forEach(id => $(id).classList.toggle('needs', !!wants()));
   }
   function greet() {
     if (!pet.hatched) return say('You found an egg.');
-    if (!pet.name) return say('Hello, you. What shall we call it?');
-    if (pet.away) return say(`A postcard. "Got bored, gone to the seaside. ${pet.name}"`);
+    if (!pet.name) return say("It's hatched! What would you like to call it?");
+    if (pet.away) return say(`${pet.name} has gone on holiday.`);
     if (pet.asleep) return say(`${pet.name} is asleep.`);
-    say({ mess: 'Somebody has made a mess.', food: `${pet.name} is hungry.`, fun: `${pet.name} is bored.`, energy: `${pet.name} can barely stand up.` }[wants()] || `${pet.name} is pleased to see you.`);
+    say({ mess: "There's a mess to clean up.", food: `${pet.name} is hungry.`, fun: `${pet.name} is bored.`, energy: `${pet.name} is tired.` }[wants()] || `${pet.name} is pleased to see you.`);
   }
-  const names = ['Biscuit', 'Modem', 'Gary', 'Pickle', 'Floppy', 'Susan', 'Crumpet', 'Pixel', 'Big Dave', 'Noodle', 'Scart', 'Margaret', 'Bleep', 'Turnip', 'Ctrl', 'Mr Buttons', 'Gravy', 'Dongle', 'Keith', 'Marzipan', 'Teletext', 'Beans', 'Colin', 'Spud', 'Minidisc', 'Dumpling', 'Lady Toast', 'Wobble', 'Cathode', 'Nigel', 'Trifle', 'Zip', 'Barbara', 'Sprocket', 'Custard', 'Clive'];
+  const names = ['Biscuit', 'Pickle', 'Pixel', 'Noodle', 'Crumpet', 'Bean', 'Dumpling', 'Spud', 'Turnip', 'Custard', 'Modem', 'Floppy', 'Gary', 'Susan', 'Keith', 'Margaret', 'Dave', 'Toast', 'Marzipan', 'Trifle', 'Wobble', 'Clive', 'Barbara', 'Sprocket'];
   $('pet-random').onclick = () => { const rest = names.filter(n => n !== $('pet-name').value); $('pet-name').value = rest[Math.floor(Math.random() * rest.length)]; };
   $('pet-name-form').onsubmit = e => { e.preventDefault(); const n = $('pet-name').value.trim(); if (!n) return; pet.name = n; save(); perform('happy', 1500); say(`${n} it is.`); };
   canvas.onclick = () => { if (act || game || pet.away) return; if (!pet.hatched) act_.warm(); else if (pet.name && !pet.asleep) act_.pat(); save(); refresh(); };
 
-  window.petReport = () => { catchUp(); return !pet.hatched ? 'an egg. it needs warming up.' : pet.away ? 'on holiday. see postcard.' : `${pet.name || 'unnamed'}: food ${Math.round(pet.food)}, fun ${Math.round(pet.fun)}, energy ${Math.round(pet.energy)}${pet.mess ? ', and there is a mess' : ''}`; };
+  window.petReport = () => { catchUp(); return !pet.hatched ? 'an egg. it needs warming up.' : pet.away ? 'on holiday.' : `${pet.name || 'unnamed'}: food ${Math.round(pet.food)}, fun ${Math.round(pet.fun)}, energy ${Math.round(pet.energy)}${pet.mess ? ', and there is a mess' : ''}`; };
   onOpen.pet = () => { if (timer) return; catchUp(); save(); greet(); refresh(); draw(); timer = setInterval(draw, 220); };
   onClose.pet = () => { clearInterval(timer); timer = null; game = null; catchUp(); save(); refresh(); };
   setInterval(() => { const was = pet.asleep, went = pet.away; catchUp(); save(); refresh(); if (timer && (was !== pet.asleep || went !== pet.away)) greet(); }, 20000);
 
   let sure = false;
-  setMenus('pet', { File: [['Start again with a new egg', () => { if (!sure) { sure = true; setTimeout(() => { sure = false; }, 8000); return say(pet.name ? `Say goodbye to ${pet.name}? Pick it again if you mean it.` : 'Pick it again if you mean it.'); } sure = false; pet = newEgg(); game = null; save(); greet(); refresh(); }], close('pet')] });
+  setMenus('pet', { File: [['Start again with a new egg', () => { if (!sure) { sure = true; setTimeout(() => { sure = false; }, 8000); return say(pet.name ? `Say goodbye to ${pet.name}? Choose it again to confirm.` : 'Choose it again to confirm.'); } sure = false; pet = newEgg(); game = null; save(); greet(); refresh(); }], close('pet')] });
   catchUp(); save(); refresh();
 }

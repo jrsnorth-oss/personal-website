@@ -35,7 +35,7 @@
         });
       };
     }],
-    tab: ['Tab, lots of her', () => {
+    tab: ['Cats', () => {
       const cats = Array.from({ length: 16 }, (_, i) => ({ x: Math.random() * W, y: (i + .5) / 16 * H, v: (.05 + Math.random() * .11) * (i % 2 ? 1 : -1), size: 3 + i % 3, t: Math.random() * 9 }));
       return dt => {
         g.fillStyle = '#14081f'; g.fillRect(0, 0, W, H);
@@ -46,7 +46,7 @@
         });
       };
     }],
-    pipes: ['Plumbing', () => {
+    pipes: ['Pipes', () => {
       const cell = 28; let pipes = [], used, steps, since = 0;
       const ways = [[1, 0], [0, 1], [-1, 0], [0, -1]];
       const reset = () => { g.fillStyle = '#14081f'; g.fillRect(0, 0, W, H); used = new Set(); steps = 0; pipes = [0, 1, 2, 3].map(spawn); };

@@ -185,7 +185,7 @@ function drawTracks() {
   $('music-track').textContent = deck.song.title;
   $('music-status').textContent = deck.playing ? 'playing' : deck.ctx ? 'paused' : 'stopped';
   $('music-play').textContent = deck.playing ? 'Pause' : 'Play';
-  $('music-note').textContent = deck.song.src ? deck.song.artist : 'Played live by your browser. Never the same twice.';
+  $('music-note').textContent = deck.song.src ? deck.song.artist : 'Generated in your browser';
 }
 
 let seeking = false;

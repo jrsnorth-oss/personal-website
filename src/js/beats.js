@@ -93,7 +93,7 @@
   };
   $('beats-share').onclick = async () => {
     const link = location.origin + location.pathname + '#' + pack();
-    try { await navigator.clipboard.writeText(link); $('beats-status').textContent = 'Copied. Whoever opens it gets this exact beat.'; }
+    try { await navigator.clipboard.writeText(link); $('beats-status').textContent = 'Link copied'; }
     catch { $('beats-status').textContent = link; }
   };
   loadBeat(START);

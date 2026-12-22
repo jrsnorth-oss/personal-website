@@ -89,11 +89,11 @@
   let turn = 0, last = null;
   async function show(getPlace, remember) {
     const mine = ++turn;
-    note('Looking out of the window...');
+    note('Loading...');
     try {
       const place = await getPlace();
       if (mine !== turn) return;
-      if (!place) return note("Couldn't find that one. Check the spelling, or try somewhere bigger nearby.");
+      if (!place) return note("Couldn't find that place.");
       last = place;
       const w = await ask(`https://api.open-meteo.com/v1/forecast?latitude=${place.lat.toFixed(2)}&longitude=${place.lon.toFixed(2)}&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,is_day&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=4&wind_speed_unit=mph${unit() === 'F' ? '&temperature_unit=fahrenheit' : ''}`);
       if (mine !== turn) return;
@@ -103,7 +103,7 @@
         el('div', { className: 'now' }, picture(look === 'sun' && !c.is_day ? 'moon' : look, 84), el('div', {}, el('b', { textContent: deg(c.temperature_2m) + unit() }), el('span', { textContent: `${words} ${place.name === 'you' ? 'near you' : 'in ' + place.name}` }), el('small', { textContent: `Feels like ${deg(c.apparent_temperature)}, wind ${Math.round(c.wind_speed_10m)} mph` }))),
         el('div', { className: 'next' }, ...d.time.map((day, i) => el('div', {}, el('span', { textContent: i ? new Date(day + 'T12:00').toLocaleDateString('en-GB', { weekday: 'short' }) : 'Today' }), picture(kind(d.weather_code[i])[1], 38), el('span', { textContent: `${deg(d.temperature_2m_max[i])} / ${deg(d.temperature_2m_min[i])}` }), el('small', { textContent: `${d.precipitation_probability_max[i] ?? 0}% rain` })))));
       seen = Date.now();
-    } catch { if (mine === turn) note("The weather didn't load. You could try an actual window."); }
+    } catch { if (mine === turn) note("The weather didn't load. Please try again later."); }
   }
 
   // First guess is the big city in your time zone, so nobody gets a permission pop-up
@@ -116,9 +116,9 @@
   }
   $('today-form').onsubmit = e => { e.preventDefault(); const name = $('today-place').value.trim(); $('today-place').value = ''; if (name) show(() => find(name), true); };
   $('today-near').onclick = () => {
-    if (!navigator.geolocation) return note("Your browser won't say where you are. Type a town instead.");
-    note('Waiting for your browser to say where you are...');
-    navigator.geolocation.getCurrentPosition(p => show(async () => ({ name: 'you', lat: p.coords.latitude, lon: p.coords.longitude }), true), () => note('No problem. Type a town instead.'), { timeout: 10000, maximumAge: 3600000 });
+    if (!navigator.geolocation) return note("Your location isn't available. Type a town instead.");
+    note('Finding your location...');
+    navigator.geolocation.getCurrentPosition(p => show(async () => ({ name: 'you', lat: p.coords.latitude, lon: p.coords.longitude }), true), () => note("Your location isn't available. Type a town instead."), { timeout: 10000, maximumAge: 3600000 });
   };
 
   // On this day, from Wikipedia. History's mostly wars and disasters, so

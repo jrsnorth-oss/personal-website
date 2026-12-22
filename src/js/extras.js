@@ -36,7 +36,6 @@ const rebootLines = [
   'Checking disk... errors found... ignoring them',
   'Loading extensions... 47 of 47...',
   'Restoring files melissa definitely did not delete',
-  'Asking Tab if she saw anything... no comment',
   'Pretending none of this happened...',
   '\nStarting desktop...',
 ];
@@ -97,6 +96,6 @@ window.addEventListener('load', () => setTimeout(() => {
     store.set('booted', 1);
     await wait(2500);
     await load('music').catch(() => {});   // ready before the click, because Safari won't start sound late
-    if (loading.music && !deck.playing && !(isPhone() && activeId)) toast('Tape Deck', 'There is music on this computer. Want some?', [['Play it', () => { openApp('music'); deck.play(); }], ['Not now', () => {}]]);
+    if (loading.music && !deck.playing && !(isPhone() && activeId)) toast('Tape Deck', 'Would you like some music?', [['Play', () => { openApp('music'); deck.play(); }], ['No thanks', () => {}]]);
   }
 })();

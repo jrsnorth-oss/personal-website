@@ -89,13 +89,13 @@
   setMenus('paint', {
     File: [
       ['New', () => { remember(); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H); }],
-      ['Save picture', () => el('a', { href: canvas.toDataURL('image/png'), download: 'untitled-masterpiece.png' }).click()],
+      ['Save picture', () => el('a', { href: canvas.toDataURL('image/png'), download: 'painting.png' }).click()],
       ['Use as wallpaper', () => {
         const url = canvas.toDataURL('image/png');
         wallpapers.painting = { label: 'My painting', css: `url("${url}") center / cover` };
         const saved = store.set('painting', url);
         setWallpaper('painting');
-        $('paint-status').textContent = saved ? 'Hung on the desktop' : "Hung on the desktop, but only until you close the tab";
+        $('paint-status').textContent = saved ? 'Set as wallpaper' : 'Set as wallpaper until you close the tab';
       }],
       close('paint'),
     ],

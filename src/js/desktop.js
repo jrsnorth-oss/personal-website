@@ -33,29 +33,32 @@ function icon(name) {
    it in index.html, add a symbol to icons.svg and a line here.
    `needs` lists its scripts. They're only fetched when somebody
    opens the app, so a new app costs nothing until it's used.
+   `desktop` gives it an icon, `game` puts it in the games folder.
+   Everything else is in the Start menu, unless it's `hidden`.
    ------------------------------------------------------------- */
 
 const apps = {
   bio:        { label: 'about',      desktop: true },
   projects:   { label: 'projects',   desktop: true },
-  music:      { label: 'tape deck',  desktop: true, needs: ['music'] },
   blog:       { label: 'blog',       desktop: true },
-  today:      { label: 'today',      desktop: true, needs: ['today'] },
   links:      { label: 'links',      desktop: true },
   contact:    { label: 'contact',    desktop: true },
-  paint:      { label: 'paint',      desktop: true, needs: ['paint'] },
-  terminal:   { label: 'terminal',   desktop: true, needs: ['cat', 'screensaver', 'music', 'terminal'] },
-  beats:      { label: 'beats',      desktop: true, needs: ['music', 'beats'] },
-  snake:      { label: 'snake',      desktop: true, needs: ['snake'] },
-  mines:      { label: 'mines',      desktop: true, needs: ['mines'] },
-  solitaire:  { label: 'solitaire',  desktop: true, needs: ['solitaire'] },
-  bricks:     { label: 'bricks',     desktop: true, needs: ['cat', 'arcade'] },
-  ping:       { label: 'ping',       desktop: true, needs: ['cat', 'arcade'] },
-  pet:        { label: 'pet',        desktop: true, needs: ['pet'] },
   guestbook:  { label: 'guestbook',  desktop: true },
+  music:      { label: 'tape deck',  desktop: true, needs: ['music'] },
+  beats:      { label: 'beats',      desktop: true, needs: ['music', 'beats'] },
+  paint:      { label: 'paint',      desktop: true, needs: ['paint'] },
+  games:      { label: 'games',      desktop: true },
+  terminal:   { label: 'terminal',   desktop: true, needs: ['cat', 'screensaver', 'music', 'terminal'] },
   melissa:    { label: 'melissa',    desktop: true, hidden: true, run: () => triggerMelissa() },
-  appearance: { label: 'appearance', desktop: true, needs: ['cat', 'screensaver'] },
   bin:        { label: 'bin',        desktop: true },
+  today:      { label: 'today',      needs: ['today'] },
+  appearance: { label: 'appearance', needs: ['cat', 'screensaver'] },
+  solitaire:  { label: 'solitaire',  game: true, needs: ['solitaire'] },
+  mines:      { label: 'mines',      game: true, needs: ['mines'] },
+  snake:      { label: 'snake',      game: true, needs: ['snake'] },
+  bricks:     { label: 'bricks',     game: true, needs: ['cat', 'arcade'] },
+  ping:       { label: 'ping',       game: true, needs: ['cat', 'arcade'] },
+  pet:        { label: 'pet',        game: true, needs: ['pet'] },
   construction: { label: 'under construction', hidden: true },
 };
 const onOpen = {}, onClose = {};   // apps can hook in here
@@ -93,7 +96,7 @@ function openApp(id) {
   focusWindow(id);
   load(...app.needs || []).then(
     () => { if (win.classList.contains('open')) onOpen[id]?.(); },
-    () => toast('Hmm', `${app.label} didn't load. Check your connection and open it again.`));
+    () => toast('Sorry', `${app.label} didn't load. Please try again.`));
   return true;
 }
 
@@ -140,7 +143,7 @@ function focusNext() {
 function clearOfIcons(win) {
   if (win.dataset.placed || isPhone()) return;
   win.dataset.placed = 1;
-  const edge = Math.max(...[...document.querySelectorAll('.icon')].map(i => i.getBoundingClientRect().right));
+  const edge = Math.max(...[...document.querySelectorAll('.icon:not(#icon-bin)')].map(i => i.getBoundingClientRect().right));
   const extra = edge + 24 - 300;
   if (extra > 0) win.style.left = win.offsetLeft + extra + 'px';
 }
@@ -235,7 +238,7 @@ function startItem(iconName, label, action) {
   btn.onclick = () => { toggleStart(false); action(); };
   $('start-items').append(btn);
 }
-Object.keys(apps).filter(id => !apps[id].hidden).forEach(id => startItem(id, apps[id].label, () => openApp(id)));
+Object.keys(apps).filter(id => !apps[id].hidden && !apps[id].game).forEach(id => startItem(id, apps[id].label, () => openApp(id)));
 $('start-items').append(el('hr'));
 startItem('computer', 'shut down...', () => setTimeout(triggerBSOD, 300));
 
@@ -316,12 +319,17 @@ setMenus('blog', { File: [['All posts', showPosts], close('blog')] });
 
 if (guestbook.length) {
   $('guestbook-list').append(...guestbook.map(g => el('div', { className: 'entry' }, el('b', { textContent: g.name }), el('small', { textContent: longDate(g.date) }), el('p', { textContent: g.message }))));
-} else $('guestbook-list').append(el('p', { className: 'empty' }, el('img', { src: 'img/tab-sit.svg', alt: '' }), "Nobody's signed it yet. Tab would, but she can't hold a pen."));
+} else $('guestbook-list').append(el('p', { className: 'empty' }, el('img', { src: 'img/tab-sit.svg', alt: '' }), "No messages yet."));
+
+const games = Object.keys(apps).filter(id => apps[id].game);
+games.forEach(id => { const row = el('button', { className: 'row', id: 'game-' + id }, icon(id), apps[id].label); row.onclick = () => openApp(id); $('games-list').append(row); });
+$('games-status').textContent = plural(games.length, 'game');
+setMenus('games', { File: [close('games')] });
 
 const binItem = (iconName, label, action) => { const row = el('button', { className: 'row' }, icon(iconName), label); row.onclick = action; $('bin-list').append(row); };
 binItem('construction', 'under_construction.gif', () => openApp('construction'));
 binItem('computer', 'windows_95_theme.tar.gz', () => triggerBSOD());
-setMenus('bin', { File: [['Empty bin', () => toast('Bin', 'Tab is asleep in it. Try later.')], close('bin')] });
+setMenus('bin', { File: [['Empty bin', () => toast('Bin', "The bin can't be emptied while the cat's asleep in it.")], close('bin')] });
 
 
 /* -------------------------------------------------------------
@@ -340,12 +348,12 @@ async function sendForm(e, status, thanks) {
     form.reset();
     status.textContent = thanks;
   } catch {
-    status.textContent = "That didn't send. Your message is still here, so try again in a minute.";
+    status.textContent = "That didn't send. Please try again.";
   }
   send.disabled = false;
 }
-$('contact-form').onsubmit = e => sendForm(e, $('contact-status'), 'Sent. Thanks for getting in touch.');
-$('guestbook-form').onsubmit = e => sendForm(e, $('guestbook-status'), "Signed. It'll show up here once I've read it.");
+$('contact-form').onsubmit = e => sendForm(e, $('contact-status'), 'Thanks for getting in touch!');
+$('guestbook-form').onsubmit = e => sendForm(e, $('guestbook-status'), "Thanks! Your message will appear once I've approved it.");
 setMenus('guestbook', { File: [close('guestbook')] });
 setMenus('contact', { File: [['Send', () => $('contact-form').requestSubmit()], close('contact')] });
 
@@ -433,7 +441,7 @@ function setAccent(name) {
 }
 function setCrt(on) { document.body.classList.toggle('crt', on); $('crt-toggle').checked = on; store.set('crt', on ? 1 : 0); }
 $('crt-toggle').onchange = e => setCrt(e.target.checked);
-setMenus('appearance', { File: [['Surprise me', shuffleLook], close('appearance')] });
+setMenus('appearance', { File: [['Random', shuffleLook], close('appearance')] });
 
 // Everyone gets a different look each time they turn up, never the same twice running
 function shuffleLook() {
@@ -451,7 +459,7 @@ setCrt(store.get('crt') !== '0');
    Clock and notifications
    ------------------------------------------------------------- */
 
-$('clock').onclick = () => openApp('today');
+$('clock').onclick = $('tray-today').onclick = () => openApp('today');
 $('tray-music').onclick = () => openApp('music');
 function tickClock() { $('clock').textContent = new Date().toLocaleTimeString('en-GB', { hour: '2-digit', minute: '2-digit' }); }
 tickClock();
