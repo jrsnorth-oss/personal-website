@@ -89,7 +89,7 @@
     requestAnimationFrame(step);
   }
   // Off the edge with a little hop, or straight down if the window was closed under her
-  function fall(dir = 0) {
+  function fall(dir = 0, then = null) {
     const win = perch, from = up, x0 = x, start = performance.now();
     perch = null; goal = plan = null; mood = 'busy'; tidy(); says.classList.remove('on');
     if (dir) facing = dir;
@@ -100,7 +100,7 @@
       x = clamp(x0 + dir * 130 * t, edges(null));
       draw('walk2'); show(dir ? win : null);
       if (up > 0) return requestAnimationFrame(step);
-      mood = 'sit'; later(3000); draw('sit'); show(); if (!dir) say('!');
+      mood = 'sit'; later(3000); draw('sit'); show(); if (then) then(); else if (!dir) say('!');
     };
     requestAnimationFrame(step);
   }
@@ -135,7 +135,26 @@
     } else { draw(mood); if (Date.now() > until) choose(); }
     if (mood !== 'busy') show();
   }
+  // Too many clicks in a row and she bolts for the far side of the screen
+  function bolt() {
+    if (perch) { const [left, right] = edges(perch); return fall(x - left < right - x ? -1 : 1, bolt); }
+    const to = x < desk().clientWidth / 2 ? edges(null)[1] : edges(null)[0];
+    let last = performance.now();
+    mood = 'busy'; goal = plan = null; facing = Math.sign(to - x) || 1; say('!', 900);
+    const step = now => {
+      if (mood !== 'busy') return;
+      const gap = to - x, move = Math.min(50, now - last) * .62; last = now;
+      x += Math.sign(gap) * Math.min(Math.abs(gap), move);
+      draw(Math.floor(now / 70) % 2 ? 'walk1' : 'walk2'); show();
+      if (Math.abs(to - x) > 1) return requestAnimationFrame(step);
+      mood = 'sit'; facing = -facing; later(9000); draw('sit'); show();
+    };
+    requestAnimationFrame(step);
+  }
+  let clicks = [];
   canvas.onclick = () => {
+    clicks = [...clicks.filter(t => Date.now() - t < 2500), Date.now()];
+    if (clicks.length >= 5 && mood !== 'busy' && !calm) { clicks = []; return bolt(); }
     if (!met) { met = true; say("Hi, I'm Tab", 2600); }
     else if (mood !== 'sleep') say(['mrrp', 'mew', '♥', 'prrrr', '...'][Math.floor(Math.random() * 5)]);
     else say('?');
