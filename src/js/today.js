@@ -133,14 +133,15 @@
     const d = now(), date = [d.getMonth() + 1, d.getDate()].map(n => String(n).padStart(2, '0')).join('/');
     if (shown === date) return;
     let pick = null;
-    try { const kept = JSON.parse(store.get('history')); if (kept.date === date && kept.text) pick = kept; } catch { /* nothing kept from today */ }
+    try { const kept = JSON.parse(store.get('history')); if (kept.date === date && kept.v === 2) pick = kept; } catch { /* nothing kept from today */ }
     if (!pick) {
       try {
         const e = choose((await ask('https://en.wikipedia.org/api/rest_v1/feed/onthisday/selected/' + date)).selected || []);
         if (!e) return;
-        // Link to the article that's most about this, which is the most specific title
-        const page = [...e.pages || []].sort((a, b) => b.normalizedtitle.length - a.normalizedtitle.length)[0];
-        pick = { date, year: e.year, text: e.text.replace(/\s*\([^()]*pictured[^()]*\)/g, ''), link: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(page?.title || d.toLocaleDateString('en-GB', { month: 'long' }) + '_' + d.getDate()) };
+        // Link to the article that's most about this: the most specific title that isn't just where it happened
+        const isPlace = p => p.normalizedtitle.includes(',') || /^(capital|city|town|township|village|country|state|county|region|province|continent|island)\b/i.test(p.description || '');
+        const page = [...e.pages || []].sort((a, b) => isPlace(a) - isPlace(b) || b.normalizedtitle.length - a.normalizedtitle.length)[0];
+        pick = { v: 2, date, year: e.year, text: e.text.replace(/\s*\([^()]*pictured[^()]*\)/g, ''), link: 'https://en.wikipedia.org/wiki/' + encodeURIComponent(page?.title || d.toLocaleDateString('en-GB', { month: 'long' }) + '_' + d.getDate()) };
         store.set('history', JSON.stringify(pick));
       } catch { return; }          // no internet, no history
     }
